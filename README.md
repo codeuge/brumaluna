@@ -19,7 +19,8 @@ Gli scontri seguono le regole ufficiali della nona generazione, al livello 50 co
 - `js/moves-fx.js`: le animazioni, una riga per ogni mossa
 - `js/fx.js`: effetti in pixel art, movimenti, meteo, cifre dei danni; in cima c’è la grammatica delle ricette
 - `js/sfx.js`: suoni delle mosse, sintetizzati seguendo la stessa ricetta dell’animazione
-- `js/sound.js`: versi dei Pokémon (da PokéAPI) e musica; i brani si mettono in `musica/`, vedi `musica/LEGGIMI.txt`
+- `js/tunes.js`: brani originali in stile 8 bit per menu, asta, lotta e vittoria (spartiti e sintetizzatore)
+- `js/sound.js`: versi dei Pokémon (da PokéAPI) e musica; per usare brani propri al posto di quelli originali vedi `musica/LEGGIMI.txt`
 - `js/auction.js`: regole del minigioco ad aste (estrazione, filtri, offerte)
 - `js/auction-ui.js`: schermata del minigioco
 - `js/app.js`: menu e regia dello scontro

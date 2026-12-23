@@ -31,11 +31,11 @@ window.SOUND = (() => {
   const go = () => { if (ctx) { if (on && src) ctx.resume(); else if (!on) ctx.suspend(); } if (now && now.u && on) el.play().catch(() => { /* idem */ }); else el.pause(); };
   function hush() { if (src) { const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + .5); src.stop(t + .55); src = null; } }
   async function music(n) {
-    const id = ++turn; let f = await pick(n); if (!f && n === 'asta') f = await file('menu'); if (id !== turn) return;
-    if (f && f === now) { go(); return; } now = f; hush(); if (!f) { go(); return; } tellUI(on); const l = (window.LOOPS || {})[f.n];
+    const id = ++turn; const f = await pick(n) || TUNES.pick(n); if (id !== turn) return;
+    if (f && f === now) { go(); return; } now = f; hush(); if (!f) { go(); return; } tellUI(on); let l = (window.LOOPS || {})[f.n];
     if (f.u) { el.src = f.u; el.ontimeupdate = () => { if (l && el.currentTime >= l.end) el.currentTime -= l.end - l.start; }; go(); return; }
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); let b; try { b = await ctx.decodeAudioData(await f.b.arrayBuffer()); } catch (e) { return; } if (id !== turn) return;
-    src = ctx.createBufferSource(); gain = ctx.createGain(); if (FADE[n]) { gain.gain.value = 0; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(VOL, ctx.currentTime + FADE[n]); } else gain.gain.value = VOL; src.buffer = b; src.loop = true; if (l && l.end <= b.duration) { seam(b, l); src.loopStart = l.start; src.loopEnd = l.end; } src.connect(gain).connect(ctx.destination); src.start(); go();
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); let b; try { if (f.tune) { b = await TUNES.buffer(ctx, f); l = f.loop; } else b = await ctx.decodeAudioData(await f.b.arrayBuffer()); } catch (e) { return; } if (id !== turn) return;
+    src = ctx.createBufferSource(); gain = ctx.createGain(); if (FADE[n]) { gain.gain.value = 0; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(VOL, ctx.currentTime + FADE[n]); } else gain.gain.value = VOL; src.buffer = b; src.loop = true; if (l && l.end <= b.duration) { if (!f.tune) seam(b, l); src.loopStart = l.start; src.loopEnd = l.end; } src.connect(gain).connect(ctx.destination); src.start(); go();
   }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (on && (ctx && ctx.state === 'suspended' || el.paused)) go(); }, true);
   const toggle = () => { on = !on; try { localStorage.setItem('brumaluna-musica', on ? 'si' : 'no'); } catch (e) { /* idem */ } go(); tellUI(on); };
