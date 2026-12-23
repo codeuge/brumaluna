@@ -29,8 +29,10 @@ const x = (name, id, num, gen, ...types) => ({ name, id, num, gen, types });
 const C = [x('charizard', 6, 6, 1, 'Fire', 'Flying'), x('charizard-mega-x', 10034, 6, 6, 'Fire', 'Dragon'), x('charizard-gmax', 10196, 6, 8, 'Fire', 'Flying'), x('charmander', 4, 4, 1, 'Fire'), x('rattata-alola', 10091, 19, 7, 'Dark', 'Normal'), x('mewtwo', 150, 150, 1, 'Psychic'), x('mew', 151, 151, 1, 'Psychic'), x('typhlosion-hisui', 10233, 157, 8, 'Fire', 'Ghost'), x('kleavor', 900, 900, 8, 'Bug', 'Rock'), x('basculegion-female', 10248, 902, 8, 'Water', 'Ghost'), x('aegislash-blade', 10026, 681, 6, 'Steel', 'Ghost'), x('pikachu-alola-cap', 10099, 25, 7, 'Electric'), x('raticate-totem-alola', 10093, 20, 7, 'Dark')];
 const f = o => pool(C, o).map(y => y.name).join(' ');
 assert.equal(f({}), 'charizard charmander rattata-alola mewtwo mew typhlosion-hisui kleavor basculegion-female');
-assert.equal(f({ mega: true, region: 'Kanto' }), 'charizard charizard-mega-x charmander mewtwo mew'); assert.equal(f({ mega: true, gen: 6 }), 'charizard-mega-x');
-assert.equal(f({ region: 'Hisui' }), 'typhlosion-hisui kleavor basculegion-female'); assert.equal(f({ region: 'Alola' }), 'rattata-alola');
-assert.equal(f({ base: true, type: 'Fire', final: true }), 'charizard'); assert.equal(f({ legend: true }), 'mewtwo mew'); assert.equal(f({ strong: true, gen: 8 }), 'typhlosion-hisui kleavor basculegion-female');
+assert.equal(f({ mega: true, region: ['Kanto'] }), 'charizard charizard-mega-x charmander mewtwo mew'); assert.equal(f({ mega: true, gen: [6] }), 'charizard-mega-x');
+assert.equal(f({ region: ['Hisui'] }), 'typhlosion-hisui kleavor basculegion-female'); assert.equal(f({ region: ['Alola'] }), 'rattata-alola');
+assert.equal(f({ base: true, type: ['Fire'], final: true }), 'charizard'); assert.equal(f({ legend: true }), 'mewtwo mew'); assert.equal(f({ strong: true, gen: [8] }), 'typhlosion-hisui kleavor basculegion-female');
+// Più valori: ne basta uno per filtro, ma i filtri valgono insieme; elenco vuoto = tutti.
+assert.equal(f({ gen: [1, 7] }), 'charizard charmander rattata-alola mewtwo mew'); assert.equal(f({ region: ['Alola', 'Hisui'], type: ['Dark', 'Bug'] }), 'rattata-alola kleavor'); assert.equal(f({ gen: [], region: [], type: [] }), f({}));
 assert.equal(kinds(pool(C, { mega: true })), 8); const d = draw(pool(C, { mega: true })); assert.equal(new Set(d.map(y => y.num)).size, d.length); assert.equal(d.length, 8);
 console.log('ok');

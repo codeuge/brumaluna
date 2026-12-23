@@ -1,18 +1,27 @@
 // Schermata del minigioco ad aste. Le regole stanno in js/auction.js; app.js presta immagini, schede e scontro.
 window.AUCTION_UI = ({ D, EL, ICONS, cv, paint, sheet, fit, catalog, fetch, fight, keep, leave, chime, calm }) => {
   const { create, pool, kinds, draw, REGIONS, LOTS, EACH, CREDITS } = AUCTION, root = document.getElementById('board'), WHO = ['Player 1', 'Player 2'], KEY = 'brumaluna-asta';
-  let o = { gen: 0, region: '', type: '', mega: false, tera: false, base: false, legend: false, strong: false, final: false }, g = null, bid = 1, ace = [-1, -1], load = null, oops = '', fresh = true;
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in o) if (typeof s[k] === typeof o[k]) o[k] = s[k]; } catch (e) { /* memoria assente */ }
+  const ALL = { gen: [1, 2, 3, 4, 5, 6, 7, 8, 9], region: REGIONS.map(r => r[0]), type: Object.keys(EL) };
+  let o = { gen: [], region: [], type: [], mega: false, tera: false, base: false, legend: false, strong: false, final: false }, g = null, bid = 1, ace = [-1, -1], load = null, oops = '', fresh = true;
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in o) if (ALL[k]) o[k] = ALL[k].filter(v => [].concat(s[k]).includes(v)); else if (typeof s[k] === 'boolean') o[k] = s[k]; } catch (e) { /* memoria assente */ }
   const cr = n => `${n} ${n === 1 ? 'credito' : 'crediti'}`, coin = '<i class="coin"></i>';
   const FLAGS = [['mega', 'Megaevoluzioni', 'Possono uscire anche mega e forme primordiali'], ['tera', 'Teracristallizzazione', 'A fine asta ogni giocatore sceglie chi la usa'], ['base', 'Solo forme base', 'Niente mega, forme regionali o alternative'], ['legend', 'Solo leggendari', 'Leggendari e misteriosi'], ['strong', 'Solo BST 500+', 'Statistiche base da 500 in su'], ['final', 'Solo ultime evoluzioni', 'Chi non può più evolversi']];
 
+  // Clic: aggiunge o toglie. Doppio clic: prende dal primo fino a quello cliccato; se era già così, svuota. I pulsanti si ridisegnano a ogni clic, quindi il doppio clic si riconosce qui.
+  let tap = null;
+  function choose(k, v) {
+    const L = ALL[k], now = performance.now(), upto = L.slice(0, L.indexOf(v) + 1);
+    if (tap && tap.k === k && tap.v === v && now - tap.t < 400) { o[k] = String(tap.was) === String(upto) ? [] : upto; tap = null; return; }
+    tap = { k, v, t: now, was: o[k] }; o[k] = L.filter(x => (x === v) !== o[k].includes(x));
+  }
   function setup() {
     const L = pool(catalog(), o), n = kinds(L), ok = n >= LOTS, chip = (k, v, t, on, more = '') => `<button data-k="${k}" data-v="${v}" aria-pressed="${on}" ${more}>${t}</button>`;
     return `<section class="card setup"><div class="cap"><h2>Asta al buio</h2><button data-a="leave">Torna al menu</button></div>
       <ul class="rules"><li>${LOTS} Pokémon a sorpresa, ${CREDITS} crediti a testa: alla fine ognuno ne ha ${EACH}.</li><li>A turno si fa la prima offerta. <b>+3</b> vuol dire «pago 3 e lo prendo io», <b>−3</b> «lo prendi tu e ti do 3 crediti».</li><li>L’altro rilancia nello stesso verso o passa. Paga solo chi ha fatto l’ultima offerta: con <b>−</b> i crediti vanno all’avversario.</li><li>Se passate entrambi, va gratis a chi ha meno Pokémon (a parità, a chi doveva iniziare).</li></ul>
-      <div class="opt"><h3>Generazione</h3><div class="chips sq">${Array.from({ length: 9 }, (_, i) => chip('gen', i + 1, i + 1, o.gen === i + 1, `aria-label="Generazione ${i + 1}"`)).join('')}</div></div>
-      <div class="opt"><h3>Regione</h3><div class="chips">${REGIONS.map(([r]) => chip('region', r, r, o.region === r)).join('')}</div></div>
-      <div class="opt"><h3>Tipo</h3><div class="chips ty${o.type ? ' some' : ''}">${Object.keys(EL).map(k => chip('type', k, `<img src="${ICONS}${EL[k].i}.png" alt="">`, o.type === k, `style="--t:${EL[k].c}" aria-label="${EL[k].n}" title="${EL[k].n}"`)).join('')}</div></div>
+      <p class="how">Puoi sceglierne più di uno. Doppio clic: prendi o togli anche tutti quelli prima. Nessuna scelta: tutti.</p>
+      <div class="opt"><h3>Generazione</h3><div class="chips sq">${Array.from({ length: 9 }, (_, i) => chip('gen', i + 1, i + 1, o.gen.includes(i + 1), `aria-label="Generazione ${i + 1}"`)).join('')}</div></div>
+      <div class="opt"><h3>Regione</h3><div class="chips">${REGIONS.map(([r]) => chip('region', r, r, o.region.includes(r))).join('')}</div></div>
+      <div class="opt"><h3>Tipo</h3><div class="chips ty${o.type.length ? ' some' : ''}">${Object.keys(EL).map(k => chip('type', k, `<img src="${ICONS}${EL[k].i}.png" alt="">`, o.type.includes(k), `style="--t:${EL[k].c}" aria-label="${EL[k].n}" title="${EL[k].n}"`)).join('')}</div></div>
       <div class="flags">${FLAGS.map(([k, t, d]) => `<button role="switch" data-flag="${k}" aria-checked="${o[k]}" ${k === 'mega' && o.base ? 'disabled' : ''}><i></i><b>${t}</b><small>${d}</small></button>`).join('')}</div>
       <div class="go2"><p role="status">${load ? `Preparo i Pokémon, senza sbirciare… ${load.n} di ${LOTS}` : oops || (!catalog().length ? 'Aspetto l’elenco dei Pokémon…' : ok ? `${n} Pokémon possibili` : `Solo ${n} Pokémon possibili: ne servono almeno ${LOTS}. Togli qualche filtro.`)}</p><button class="add" data-a="begin" ${ok && !load ? '' : 'disabled'}>${load ? 'Un attimo…' : 'Inizia l’asta'}</button></div></section>`;
   }
@@ -55,7 +64,7 @@ window.AUCTION_UI = ({ D, EL, ICONS, cv, paint, sheet, fit, catalog, fetch, figh
   const teams = () => g.T.map((t, s) => ({ m: t.map(id => ({ id, b: 0 })), ace: ace[s] }));
   root.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.a;
-    if (b.dataset.k) { const k = b.dataset.k, v = k === 'gen' ? +b.dataset.v : b.dataset.v; o[k] = o[k] === v ? (k === 'gen' ? 0 : '') : v; }
+    if (b.dataset.k) choose(b.dataset.k, b.dataset.k === 'gen' ? +b.dataset.v : b.dataset.v);
     else if (b.dataset.flag) { const k = b.dataset.flag; o[k] = !o[k]; if (o.base) o.mega = false; }
     else if (b.dataset.i) { const s = +b.dataset.s, i = +b.dataset.i; ace[s] = ace[s] === i ? -1 : i; }
     else if (a === 'begin') { begin(); return; } else if (a === 'leave') { leave(); return; } else if (a === 'fight') { fight(teams(), WHO); return; } else if (a === 'keep') { keep(teams()); return; }

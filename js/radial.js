@@ -50,10 +50,11 @@ window.RADIAL = ({ test, pause }) => {
   const box = $('set');
   const fill = () => {
     for (const b of box.querySelectorAll('[role=switch]')) { const v = S.get(b.dataset.k); b.setAttribute('aria-checked', v); b.querySelector('b').textContent = v ? 'Sì' : 'No'; if (b.dataset.k === 'musica') b.disabled = !S.get('audio'); }
+    for (const r of box.querySelectorAll('[type=radio]')) { r.checked = r.value === S.get(r.name); r.disabled = !S.get('numbers'); }
     for (const r of box.querySelectorAll('[type=range]')) { const v = S.get(r.dataset.k); r.value = v; r.disabled = !S.live(r.dataset.k); r.style.setProperty('--v', v + '%'); r.closest('label').querySelector('output').textContent = v + '%'; }
   };
   box.addEventListener('click', e => { const b = e.target.closest('[role=switch]'); if (b) S.set(b.dataset.k, !S.get(b.dataset.k)); });
-  box.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; S.set(k, +e.target.value); if (S.TUNE.includes(k)) SOUND.taste(k); }); // la musica si sente mentre la regoli
+  box.addEventListener('input', e => { if (e.target.type === 'radio') return S.set(e.target.name, e.target.value); const k = e.target.dataset.k; if (!k) return; S.set(k, +e.target.value); if (S.TUNE.includes(k)) SOUND.taste(k); }); // la musica si sente mentre la regoli
   box.addEventListener('close', () => SOUND.back());
   // Lasciando il cursore si sente un esempio del nuovo volume.
   box.addEventListener('change', e => { if (e.target.dataset.k) test(e.target.dataset.k); });

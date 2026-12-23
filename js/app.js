@@ -314,9 +314,12 @@
   }
   // I danni saltano fuori dal bersaglio, restano leggibili e svaniscono.
   const HURTC = { colpo: '#ffffff', effetto: '#f0c890', brn: '#ff9a50', psn: '#d89af0', tox: '#d89af0', cura: '#8af0a0' };
+  // Stanno su una tela quattro volte più fitta di quella del campo: così a ogni grandezza i pixel restano interi.
+  const FIG = { L: 1, M: .75, S: .5 }, fg = $('figs').getContext('2d'); let inked = false;
   function figures() {
-    nums = nums.filter(q => clock < q.t + q.d);
-    for (const q of nums) { const k = clock - q.t, up = calm ? 12 : k < 130 ? k / 130 * 18 : k < 230 ? 18 - (k - 130) / 100 * 6 : 12, z = q.z + (!calm && q.big && k < 90 ? 1 : 0), left = q.t + q.d - clock; if (left < 180 && (left / 45 | 0) % 2) continue; const y = q.y - up; FX.digits(cx, q.txt, q.x, y, q.c, z); if (q.sub) FX.digits(cx, q.sub, q.x, y + 7 * z + 4, q.sc || '#ffe08a', 1, true); if (q.lab) FX.digits(cx, q.lab, q.x, y - 9, q.lc, 1, true); }
+    nums = nums.filter(q => clock < q.t + q.d); if (!nums.length && !inked) return; const f = FIG[SETTINGS.get('size')], m = cx.getTransform();
+    fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, 1280, 720); inked = nums.length > 0;
+    for (const q of nums) { const k = clock - q.t, up = calm ? 12 : k < 130 ? k / 130 * 18 : k < 230 ? 18 - (k - 130) / 100 * 6 : 12, z = q.z + (!calm && q.big && k < 90 ? 1 : 0), left = q.t + q.d - clock; if (left < 180 && (left / 45 | 0) % 2) continue; fg.setTransform(4 * f, 0, 0, 4 * f, Math.round((q.x + m.e) * 4), Math.round((q.y - up + m.f + (1 - f) * 10) * 4)); FX.digits(fg, q.txt, 0, 0, q.c, z); if (q.sub) FX.digits(fg, q.sub, 0, 7 * z + 4, q.sc || '#ffe08a', 1, true); if (q.lab) FX.digits(fg, q.lab, 0, -9, q.lc, 1, true); }
   }
   function number(s, e) {
     if (!SETTINGS.get('numbers')) { if (e.why === 'colpo') fight.sum -= e.d; return; }
