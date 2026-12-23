@@ -15,5 +15,7 @@ require('../js/tunes.js'); const { T, score, render, chord, melody, PC, AC } = T
     const t0 = Date.now(), x = await render(id), n = x.l.length, a = Math.round(x.start * x.rate); let pk = 0, step = 0; for (let i = 1; i < n; i++) { if (!Number.isFinite(x.l[i])) { bad.push(id + ': suono non valido'); break; } pk = Math.max(pk, Math.abs(x.l[i])); step = Math.max(step, Math.abs(x.l[i] - x.l[i - 1])); }
     if (Math.abs(x.l[n - 1] - x.l[a]) > step) bad.push(id + ': stacco nel giro'); console.log(`${id}: ${x.end.toFixed(1)} s, gira da ${x.start.toFixed(1)}; note sull’accordo ${on}/${all}; picco ${pk.toFixed(2)}; ${Date.now() - t0} ms`);
   }));
+  // Quattro giri del mazzo: ogni giro contiene tutti i brani di lotta, mai lo stesso due volte di fila.
+  const L = Object.keys(T).filter(k => k.startsWith('lotta')), P = Array.from({ length: L.length * 4 }, () => TUNES.pick('lotta').n); for (let i = 0; i < 4; i++) if (new Set(P.slice(i * L.length, (i + 1) * L.length)).size !== L.length) bad.push('sorteggio non equilibrato'); if (P.some((x, i) => x === P[i - 1])) bad.push('stesso brano due volte di fila');
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); } console.log('ok');
 })();

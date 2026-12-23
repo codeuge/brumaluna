@@ -6,9 +6,15 @@
 <meta name="description" content="Simulatore di battaglie Pokémon in pixel art, con set di Smogon e regole ufficiali della nona generazione.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#121a38">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&display=swap">
-<link rel="stylesheet" href="style.css?v=71">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="img/icona-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="img/icona-apple.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Brumaluna"><meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Brumaluna"><meta property="og:description" content="Simulatore di battaglie Pokémon in pixel art: scegli le squadre e guardale combattere."><meta property="og:url" content="https://codeuge.github.io/brumaluna/">
+<meta property="og:image" content="https://codeuge.github.io/brumaluna/img/anteprima.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Luna piena in pixel art sopra un mare di notte, con la scritta Brumaluna">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://pokeapi.co https://raw.githubusercontent.com https://pkmn.github.io; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="preload" href="fonts/jersey-15-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=114">
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -36,38 +42,82 @@
   <div id="dock" inert><div data-side="0" class="lag"></div><button id="sim2">Simula</button><div data-side="1" class="cor"></div><button id="top" aria-label="Torna alle squadre"><i></i></button></div>
 </main>
 <p id="msg" role="status"></p>
-<button id="mus" hidden></button>
+<nav id="dex" aria-label="Menu del sito"><canvas class="ray" aria-hidden="true"></canvas><button data-pop="about" data-icon="dex"><span>Info</span><i><canvas aria-hidden="true"></canvas></i></button><button data-pop="set" data-icon="gear"><span>Impostazioni</span><i><canvas aria-hidden="true"></canvas></i></button><button id="ball" aria-expanded="false"><canvas aria-hidden="true"></canvas></button></nav>
+<dialog id="set" class="pop" aria-labelledby="set-t"><div class="in"><header><h2 id="set-t">Impostazioni</h2><button class="shut" aria-label="Chiudi">×</button></header>
+  <button role="switch" data-k="anim"><span>Animazioni</span><b></b></button>
+  <button role="switch" data-k="numbers"><span>Mostra danni</span><b></b></button>
+  <button role="switch" data-k="column"><span>Squadre in verticale</span><b></b></button>
+  <button role="switch" data-k="audio"><span>Suoni</span><b></b></button>
+  <label><span>Volume mosse</span><output></output><input type="range" min="0" max="100" step="5" data-k="moves"></label>
+  <label><span>Volume versi Pokémon</span><output></output><input type="range" min="0" max="100" step="5" data-k="cries"></label>
+  <fieldset aria-label="Musica">
+    <button role="switch" data-k="musica"><span>Musica</span><b></b></button>
+    <label><span>Menu</span><output></output><input type="range" min="0" max="100" step="5" data-k="menu"></label>
+    <label><span>Asta</span><output></output><input type="range" min="0" max="100" step="5" data-k="asta"></label>
+    <label><span>Lotta</span><output></output><input type="range" min="0" max="100" step="5" data-k="lotta"></label>
+    <label><span>Vittoria</span><output></output><input type="range" min="0" max="100" step="5" data-k="vittoria"></label>
+  </fieldset>
+</div></dialog>
+<dialog id="about" class="pop" aria-labelledby="about-t"><div class="in"><header><h2 id="about-t">Informazioni</h2><button class="shut" aria-label="Chiudi">×</button></header>
+  <p>Brumaluna è un simulatore di battaglie Pokémon in pixel art. Scegli due squadre, oppure lascia fare al caso, e guardale combattere al livello 50 con le regole della nona generazione.</p>
+  <p class="note">Progetto amatoriale, gratuito e senza pubblicità. <b>Non è un prodotto ufficiale</b>: non è affiliato, sponsorizzato o approvato da Nintendo, Creatures, GAME FREAK o The Pokémon Company.</p>
+  <details name="about"><summary>Privacy e dati</summary>
+    <p>In breve: niente cookie, statistiche, pubblicità, profilazione o account. Chi gestisce il sito non raccoglie dati su di te.</p>
+    <h3>Chi gestisce il sito</h3>
+    <p><a href="https://github.com/codeuge" target="_blank" rel="noopener noreferrer">codeuge</a>, titolare del trattamento. Puoi scrivere dalla <a href="https://github.com/codeuge/brumaluna/issues" target="_blank" rel="noopener noreferrer">pagina delle segnalazioni</a>: i messaggi sono pubblici, quindi non inserire dati personali.</p>
+    <h3>Cosa resta nel tuo browser</h3>
+    <p>Squadre, opzioni dell’asta, preferenze ed elenco dei Pokémon. Servono solo a far funzionare il gioco come lo hai lasciato, non vengono inviati a nessuno e restano finché non li cancelli.</p>
+    <button id="wipe">Cancella i miei dati</button>
+    <h3>Chi riceve il tuo indirizzo IP</h3>
+    <p>Per mostrarti una pagina o un’immagine, un server deve conoscere il tuo indirizzo IP e i dati tecnici del browser. Questi servizi li ricevono e possono conservarli secondo le proprie regole:</p>
+    <ul><li><b>GitHub</b> (Stati Uniti) ospita il sito, le immagini, i versi e i set di mosse. Registra gli indirizzi IP dei visitatori per motivi di sicurezza. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Informativa di GitHub</a></li><li><b>PokéAPI</b>, tramite la rete di Cloudflare (Stati Uniti), fornisce i dati dei Pokémon. <a href="https://pokeapi.co" target="_blank" rel="noopener noreferrer">Sito di PokéAPI</a>, <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">informativa di Cloudflare</a></li></ul>
+    <p>I dati possono quindi essere trattati fuori dall’Unione europea, con le garanzie descritte nelle informative dei servizi. La base giuridica è il legittimo interesse a far funzionare il sito e a tenerlo sicuro (art. 6, par. 1, lett. f del GDPR). Senza queste richieste il gioco non può funzionare.</p>
+    <h3>I tuoi diritti</h3>
+    <p>Puoi chiedere accesso, rettifica, cancellazione o limitazione dei dati e opporti al loro uso (artt. 15-22 del GDPR). Il gestore del sito non vede il tuo IP né ciò che è salvato nel browser: per i registri dei servizi esterni devi rivolgerti a loro. Puoi anche presentare un reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a>.</p>
+    <p><small>Ultimo aggiornamento: 23 dicembre 2026</small></p>
+  </details>
+  <details name="about"><summary>Crediti e marchi</summary>
+    <p>Pokémon e i nomi dei Pokémon sono marchi di Nintendo. Personaggi, immagini e versi sono © Nintendo, Creatures Inc., GAME FREAK inc. e The Pokémon Company, e restano dei rispettivi titolari. Se hai diritti su un contenuto e vuoi farlo rimuovere, <a href="https://github.com/codeuge/brumaluna/issues" target="_blank" rel="noopener noreferrer">scrivi qui</a>.</p>
+    <ul><li><a href="https://pokeapi.co" target="_blank" rel="noopener noreferrer">PokéAPI</a>: dati, immagini e versi</li><li><a href="https://www.smogon.com" target="_blank" rel="noopener noreferrer">Smogon</a>: set competitivi, dalla copia di <a href="https://github.com/pkmn/smogon" target="_blank" rel="noopener noreferrer">pkmn</a></li><li><a href="https://github.com/pkmn/ps" target="_blank" rel="noopener noreferrer">Pokémon Showdown</a>: motore degli scontri, <a href="vendor/LICENSE-battle-sim.txt" target="_blank" rel="noopener noreferrer">licenza MIT</a></li><li>Jersey, di The Soft Type Project: caratteri, <a href="fonts/OFL-jersey.txt" target="_blank" rel="noopener noreferrer">licenza OFL</a></li></ul>
+    <p>Musiche, suoni delle mosse, animazioni e arene sono originali e nascono dal codice del sito.</p>
+  </details>
+</div></dialog>
 <main id="asta" hidden><div id="sky" class="bg" aria-hidden="true"><canvas></canvas></div><div id="board"></div></main>
 <main id="fight" hidden>
   <div id="duel" class="bg" aria-hidden="true"><canvas></canvas></div>
-  <div class="dev">
+  <div id="ring"><div class="dev">
     <div class="screen" id="screen">
       <canvas id="cv" width="320" height="180" role="img" aria-label="Campo di battaglia"></canvas>
-      <div class="hud foe" id="h1"></div><div class="hud me" id="h0"></div>
+      <div class="side foe"><div class="row" id="q1"></div><div class="hud" id="h1"></div></div>
+      <div class="side me"><div class="row" id="q0"></div><div class="hud" id="h0"></div></div>
       <div id="arena"></div>
     </div>
     <div id="say" role="log" aria-live="off"></div>
     <div class="ctl"><button id="pause">Pausa</button><button id="speed">Velocità 1×</button><button id="skip">Vai alla fine</button><button id="snd" aria-pressed="true">Suoni attivi</button><button id="back">Torna al menu</button></div>
-  </div>
+  </div></div>
   <section id="res" hidden></section>
   <details id="hist"><summary>Cronaca dello scontro</summary><ol id="log"></ol></details>
 </main>
-<script src="vendor/battle-sim.js?v=71"></script>
-<script src="js/data.js?v=71"></script>
-<script src="js/arenas.js?v=71"></script>
-<script src="js/engine.js?v=71"></script>
-<script src="js/api.js?v=71"></script>
-<script src="js/sets.js?v=71"></script>
-<script src="js/import.js?v=71"></script>
-<script src="js/scene.js?v=71"></script>
-<script src="js/moves-fx.js?v=71"></script>
-<script src="js/fx.js?v=71"></script>
-<script src="musica/loops.js?v=71"></script>
-<script src="js/sfx.js?v=71"></script>
-<script src="js/tunes.js?v=71"></script>
-<script src="js/sound.js?v=71"></script>
-<script src="js/auction.js?v=71"></script>
-<script src="js/auction-ui.js?v=71"></script>
-<script src="js/app.js?v=71"></script>
+<div id="peek" role="tooltip" hidden></div>
+<script src="vendor/battle-sim.js?v=114"></script>
+<script src="js/data.js?v=114"></script>
+<script src="js/arenas.js?v=114"></script>
+<script src="js/engine.js?v=114"></script>
+<script src="js/api.js?v=114"></script>
+<script src="js/sets.js?v=114"></script>
+<script src="js/import.js?v=114"></script>
+<script src="js/settings.js?v=114"></script>
+<script src="js/duel-art.js?v=114"></script>
+<script src="js/sky-art.js?v=114"></script>
+<script src="js/scene.js?v=114"></script>
+<script src="js/moves-fx.js?v=114"></script>
+<script src="js/fx.js?v=114"></script>
+<script src="js/sfx.js?v=114"></script>
+<script src="js/tunes.js?v=114"></script>
+<script src="js/sound.js?v=114"></script>
+<script src="js/auction.js?v=114"></script>
+<script src="js/auction-ui.js?v=114"></script>
+<script src="js/radial.js?v=114"></script>
+<script src="js/app.js?v=114"></script>
 </body>
 </html>

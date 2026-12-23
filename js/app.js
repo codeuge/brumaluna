@@ -1,7 +1,7 @@
 // Interfaccia: menu squadre e regia dello scontro.
 {
   const { D, DEX, EL, TERA, ICONS, ST, NATURE, NOMI, misses, nome, hex, mix } = DATA, $ = i => document.getElementById(i), NAMES = ['Squadra Kyogre', 'Squadra Groudon'], CLS = ['lag', 'cor'];
-  const { calm } = SCENE, KEY = 'brumaluna-v4';
+  const KEY = 'brumaluna-v4'; let calm = SETTINGS.calm;
   const bmp = p => { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(p.data, p.w, p.h), 0, 0); return c; };
   // Segnaposto per quando l'immagine manca o non è ancora arrivata.
   const none = [92, 128].map(z => { const c = document.createElement('canvas'); c.width = c.height = z; const g = c.getContext('2d'); g.fillStyle = '#14263a33'; g.beginPath(); g.arc(z / 2, z * .62, z * .36, 0, 7); g.fill(); g.fillStyle = '#fffdf5'; g.font = `${z * .6}px 'Jersey 15', monospace`; g.textAlign = 'center'; g.fillText('?', z / 2, z * .78); return c; });
@@ -120,7 +120,7 @@
     for (const e of root.querySelectorAll('.top h2,.d,.mv li>b,dd,.src small')) { e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize); while (z > 12 && (e.matches('.d') ? e.scrollHeight > e.clientHeight + 1 : e.scrollWidth > e.clientWidth)) e.style.fontSize = --z + 'px'; }
   }
   // Lugia vola davanti alla luna: è lo sprite animato di PokéAPI, compare solo se si riesce a scaricarlo.
-  $('lugia').onload = e => { e.target.hidden = false; }; $('lugia').src = API.SPRITES + 'versions/generation-v/black-white/animated/249.gif';
+  $('lugia').onload = e => { e.target.hidden = false; }; const gif = (n, still) => `${API.SPRITES}versions/generation-v/black-white/${still ? '' : 'animated/'}${n}.${still ? 'png' : 'gif'}`; $('lugia').src = gif(249, calm);
   document.fonts.ready.then(() => fit()); addEventListener('resize', () => fit());
   // La Tera si assegna solo a mano (ace = -1: nessuno). Chi porta una megapietra non può usarla.
   const ace = T => { const ok = i => T.m[i] && !D[T.m[i].id].from; if (!ok(T.ace)) T.ace = -1; };
@@ -269,17 +269,17 @@
   }
 
   // ---------- Suoni ----------
-  let AC, sound = true;
+  let AC, sound = SETTINGS.get('audio');
   // Numeri del verso di un Pokémon: la forma in campo (base, se deve ancora trasformarsi), poi la specie.
   const voices = (id, b) => { const c = D[id], x = C.find(y => y.name === c.key), num = DEX.species.get(c.species).num, own = b && c.from ? (b === 2 && c.from.mid || c.from).id : x && x.id; return [...new Set([own, num])].filter(Boolean); };
   const cry = (id, b, faint) => { if (!sound || run.fast) return; const n = run.id; SOUND.cry(AC, voices(id, b), faint, () => sound && !run.fast && run.id === n); };
-  const beep = (f0, f1, d, type = 'square', v = .05, at = 0) => { if (!sound || !AC || run.fast) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); };
+  const beep = (f0, f1, d, type = 'square', v = .05, at = 0) => { if (!sound || !AC || run.fast) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; v *= SETTINGS.vol('moves'); if (!v) return; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); };
 
   // ---------- Scena ----------
   const cx = $('cv').getContext('2d'), POS = [[84, 175], [238, 100]];
   let bg, arena, A, fx = [], flash = 0, shake = 0, acts = [], base = [FX.pose(), FX.pose()], ease = [0, 0], nums = [], wx = null, ter = null, impact = null, run = { id: 0, sp: 1, pause: false, fast: false }, fight = null, last = 0, clock = 0;
   const blank = () => ({ id: null, z: false, a: 0, x: 0, y: 0, hit: 0, sink: 0, tint: 0, scale: 1 });
-  const part = (x, y, vx, vy, life, c, s = 2, g = 0) => fx.push({ x, y, vx, vy, l: life, L: life, c, s, g });
+  const part = (x, y, vx, vy, life, c, s = 2, g = 0) => calm || fx.push({ x, y, vx, vy, l: life, L: life, c, s, g });
   const amb = Array.from({ length: 34 }, (_, i) => ({ x: Math.random() * 320, y: Math.random() * 180, p: i }));
   function ambient(t) {
     const k = ARENE.list[arena].fx; if (k === 'nessuno' || calm) return;
@@ -319,6 +319,7 @@
     for (const q of nums) { const k = clock - q.t, up = calm ? 12 : k < 130 ? k / 130 * 18 : k < 230 ? 18 - (k - 130) / 100 * 6 : 12, z = q.z + (!calm && q.big && k < 90 ? 1 : 0), left = q.t + q.d - clock; if (left < 180 && (left / 45 | 0) % 2) continue; const y = q.y - up; FX.digits(cx, q.txt, q.x, y, q.c, z); if (q.sub) FX.digits(cx, q.sub, q.x, y + 7 * z + 4, q.sc || '#ffe08a', 1, true); if (q.lab) FX.digits(cx, q.lab, q.x, y - 9, q.lc, 1, true); }
   }
   function number(s, e) {
+    if (!SETTINGS.get('numbers')) { if (e.why === 'colpo') fight.sum -= e.d; return; }
     const [x, y] = mid(s), dmg = -e.d, hit = e.why === 'colpo', pct = Math.max(1, Math.round(Math.abs(e.d) / e.max * 100)), n = hit ? fight.n++ : 0, big = hit && (e.cr || e.e > 1);
     if (hit) for (const q of nums) if (q.s === s && q.hit) q.d = Math.min(q.d, clock - q.t + 180);
     nums.push({ s, hit, t: clock, d: 1250, x: Math.max(34, Math.min(286, x + (n % 2 ? 1 : -1) * Math.min(n, 1) * 12)), y: Math.max(40, y - 22), txt: (e.d < 0 ? '-' : '+') + Math.abs(e.d), z: big ? 3 : 2, big, c: e.d > 0 ? HURTC.cura : hit ? (e.cr ? '#ffd84a' : e.e > 1 ? '#ff8a5a' : e.e < 1 ? '#a9bbd8' : '#ffffff') : HURTC[e.why] || HURTC.effetto, sub: pct + '%', sc: '#dfe8ff', lab: !hit ? '' : e.cr ? 'BRUTTO COLPO' : e.e > 1 ? 'SUPEREFFICACE' : e.e < 1 ? 'POCO EFFICACE' : '', lc: e.cr ? '#ffd84a' : e.e > 1 ? '#ff8a5a' : '#a9bbd8' });
@@ -327,11 +328,10 @@
   const sfx = (list, s, v) => { if (sound && AC && !run.fast) SFX.play(AC, list, { speed: Math.min(run.sp, 2), pan: s ? .25 : -.25, v }); };
 
   // Mette in scena una fase dopo l'altra. Con il movimento ridotto restano solo gli effetti fermi sul posto.
-  const SOFT = /^(flash|static|lines|rush|gale|rain|surf|orb|space|field|dark|tint)$/;
   async function stage(list, s) {
     for (const ph of list) {
-      if (run.fast) return; const L = calm ? ph.acts.filter(q => q.z >= 0 && !SOFT.test(q.q.name)) : ph.acts; for (const i of [0, 1]) if (FX.moves(ph, i !== s) && !calm) { const y = base[i].y; base[i] = FX.pose(); if (y < -100) base[i].y = y; ease[i] = 0; }
-      const t0 = clock; acts.push(...L.map(q => ({ ...q, ph, t0: t0 + q.t, keep: q.z < 0 && FX.STAY.test(q.q.name) ? t0 + ph.d + 400 : 0 }))); sfx(SFX.plan(ph, ph.id), s); await wait(ph.d); if (!calm && !run.fast) FX.end(ph, base, s); acts = acts.filter(q => q.ph !== ph || !q.keep);
+      if (run.fast) return; const L = calm ? [] : ph.acts; for (const i of [0, 1]) if (FX.moves(ph, i !== s) && !calm) { const y = base[i].y; base[i] = FX.pose(); if (y < -100) base[i].y = y; ease[i] = 0; }
+      const t0 = clock; acts.push(...L.map(q => ({ ...q, ph, t0: t0 + q.t, keep: q.z < 0 && FX.STAY.test(q.q.name) ? t0 + ph.d + 400 : 0 }))); sfx(SFX.plan(ph, ph.id), s); await wait(calm ? Math.min(ph.d, 450) : ph.d); if (!calm && !run.fast) FX.end(ph, base, s); acts = acts.filter(q => q.ph !== ph || !q.keep);
     }
   }
   const home = s => { const b = base[s]; if (b.x || b.y || b.sink || b.a < 1 || b.rot) ease[s] = b.y < -100 || Math.abs(b.x) > 140 ? .01 : 260; };
@@ -340,7 +340,47 @@
   const wait = (ms, f) => new Promise((ok, no) => { const id = run.id; let t = 0, p = performance.now(); const k = n => { if (run.id !== id) return no('stop'); if (run.fast) { f && f(1); return ok(); } if (!run.pause) t += Math.min(60, n - p) * run.sp; p = n; f && f(Math.min(1, t / ms)); t >= ms ? ok() : requestAnimationFrame(k); }; requestAnimationFrame(k); });
 
   const SC = { brn: ['SCT', '#d8502c'], psn: ['AVV', '#8a4aa8'], tox: ['IPR', '#6a2a90'], par: ['PAR', '#b08800'], slp: ['SON', '#5a6a80'], frz: ['CNG', '#4fb4cc'] };
-  function hud(s) { const h = fight.h[s], e = $('h' + s), p = h.hp / h.max * 100; if (e.dataset.k !== h.k) { e.dataset.k = h.k; e.innerHTML = '<div class="r"><b></b><span class="stt"></span></div><div class="hp"><u></u><i></i></div><div class="r"><div class="balls"></div><span class="n"></span></div>'; } e.querySelector('b').innerHTML = h.n + (h.tera ? ' ' + badge(h.tera, 1) : ''); const t = e.querySelector('.stt'); t.textContent = h.st ? SC[h.st][0] : ''; t.style.background = h.st ? SC[h.st][1] : 'none'; const b = e.querySelector('.hp i'); b.style.width = b.previousSibling.style.width = p + '%'; b.className = p < 25 ? 'l' : p < 50 ? 'm' : ''; e.querySelector('.n').textContent = `${h.see ?? h.hp}/${h.max}`; e.querySelector('.balls').innerHTML = fight.T[s].m.map((_, i) => `<i class="${fight.ko[s].has(i) ? 'x' : ''}"></i>`).join(''); e.classList.add('show'); }
+  function hud(s) { const h = fight.h[s], e = $('h' + s), p = h.hp / h.max * 100; if (e.dataset.k !== h.k) { e.dataset.k = h.k; e.innerHTML = '<div class="r"><b></b><span class="stt"></span><span class="n"></span></div><div class="hp"><u></u><i></i></div>'; } e.querySelector('b').innerHTML = h.n + (h.tera ? ' ' + badge(h.tera, 1) : ''); const t = e.querySelector('.stt'); t.textContent = h.st ? SC[h.st][0] : ''; t.style.background = h.st ? SC[h.st][1] : 'none'; const b = e.querySelector('.hp i'); b.style.width = b.previousSibling.style.width = p + '%'; b.className = p < 25 ? 'l' : p < 50 ? 'm' : ''; e.querySelector('.n').textContent = `${h.see ?? h.hp}/${h.max}`; e.classList.add('show'); squad(s); }
+
+  // ---------- Squadre in campo: una casella per Pokémon, sopra il riquadro dei PS ----------
+  // Toglie il vuoto attorno allo sprite, così ognuno riempie la sua casella; i più piccoli non si ingrandiscono oltre misura.
+  const crop = c => { const g = c.getContext('2d'), w = c.width, h = c.height, d = g.getImageData(0, 0, w, h).data; let a = w, b = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { a = Math.min(a, x); x1 = Math.max(x1, x); b = Math.min(b, y); y1 = Math.max(y1, y); } if (x1 < 0) return; const W = x1 - a + 1, H = y1 - b + 1, n = Math.max(W, H, 40), t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(c, -a, -b); c.width = c.height = n; g.drawImage(t, (n - W) / 2 | 0, n - H); };
+  // Costruisce le due file a inizio scontro; squad() le aggiorna a ogni cambio di PS, stato o Pokémon in campo.
+  function squads() {
+    for (const s of [0, 1]) { const e = $('q' + s); e.innerHTML = `${fight.T[s].m.map((m, i) => `<button class="pk" data-s="${s}" data-i="${i}" aria-describedby="peek">${cv(m.id, 0, '', D[m.id].from ? 1 : 0)}<i><u></u></i></button>`).join('')}`; paint(e); e.querySelectorAll('canvas').forEach(crop); squad(s); }
+  }
+  function squad(s) {
+    const L = fight.now[s], e = $('q' + s); if (!e.children.length) return; const on = fight.on[s]; if (on != null && fight.h[s].max) Object.assign(L[on], { hp: fight.ko[s].has(on) ? 0 : fight.h[s].hp, max: fight.h[s].max, st: fight.h[s].st });
+    e.querySelectorAll('.pk').forEach((b, i) => { const q = L[i], ko = fight.ko[s].has(i), p = ko ? 0 : q.hp / q.max * 100; b.className = 'pk' + (ko ? ' ko' : i === on ? ' on' : ''); const u = b.querySelector('u'); u.style.width = p + '%'; u.className = p < 25 ? 'l' : p < 50 ? 'm' : ''; b.style.setProperty('--st', q.st && !ko ? SC[q.st][1] : '#0000'); b.setAttribute('aria-label', `${D[fight.T[s].m[i].id].n}, ${ko ? 'esausto' : Math.max(1, Math.round(p)) + '% dei PS'}`); });
+    peek();
+  }
+  // Le file stanno in orizzontale sopra i riquadri dei PS o, se scelto e se c'è posto, in verticale fuori dallo schermo, accanto a quei riquadri.
+  const roomy = matchMedia('(min-width:761px)');
+  function place() {
+    const up = SETTINGS.get('column') && roomy.matches, R = $('ring'); $('fight').classList.toggle('cols', up);
+    for (const s of [0, 1]) { const q = $('q' + s), box = $('h' + s).parentNode; if (up && q.parentNode !== R) R.append(q); if (!up && q.parentNode !== box) box.prepend(q); q.style.left = q.style.top = ''; }
+    if (!up || $('fight').hidden) return; R.style.setProperty('--u', $('screen').clientWidth / 100 + 'px'); /* stessa misura delle caselle in orizzontale */ const r = R.getBoundingClientRect(), c = $('screen').getBoundingClientRect();
+    for (const s of [0, 1]) { const q = $('q' + s), w = q.offsetWidth, free = c.left - r.left >= w + 18, x = s ? (free ? c.left - r.left - w - 8 : -w - 8) : free ? c.right - r.left + 8 : r.width + 8; q.style.left = Math.round(x) + 'px'; q.style.top = Math.round(s ? c.top - r.top : c.bottom - r.top - q.offsetHeight) + 'px'; }
+    peek();
+  }
+  new ResizeObserver(place).observe($('screen')); roomy.addEventListener('change', place); SETTINGS.on(k => { if (k === 'column') place(); });
+  // Scheda di un Pokémon: si apre passando il mouse sulla sua casella (o toccandola sul telefono).
+  let seen = null, slow = 0; const aim = (s, i) => { clearTimeout(slow); if (seen && s != null && seen.s === s && seen.i === i) return; if (s == null) { seen = null; peek(); return; } slow = setTimeout(() => { seen = { s, i }; peek(); }, seen ? 0 : 110); };
+  function peek() {
+    const P = $('peek'); if (!seen || $('fight').hidden) { P.hidden = true; delete P.dataset.k; return; }
+    const { s, i } = seen, id = fight.T[s].m[i].id, c = D[id], q = fight.now[s][i], ko = fight.ko[s].has(i), p = ko ? 0 : q.hp / q.max * 100, k = s + '-' + i, ace = fight.T[s].ace === i;
+    const fresh = P.dataset.k !== k; if (fresh) { const h = sheet(c, { id: 'peekm' }); P.dataset.k = k; P.hidden = false; P.className = s ? 'cor' : 'lag'; P.innerHTML = '<div class="half">' + h.head + '<div class="now"><div class="hp"><i></i></div><b></b><span class="stt"></span></div>' + h.moves + h.note + '</div><div class="half">' + h.data + (c.from ? `<p class="turns">Si trasforma in ${c.from.n}</p>` : ace ? `<p class="turns">Può teracristallizzare: ${badge(c.builds[0].tera)}</p>` : '') + h.stats + '</div>'; }
+    const up = $('fight').classList.contains('cols'), wide = !up && roomy.matches, r = $('q' + s).getBoundingClientRect(), g = 10, room = (s ? r.left : innerWidth - r.right) - g - 8, out = up && room >= 340; P.style.width = out ? Math.min(400, room) + 'px' : ''; P.classList.toggle('slim', out && room < 392); if (fresh || P.classList.contains('wide') !== wide) { P.classList.toggle('wide', wide); fit(P); }
+    P.querySelector('.now b').textContent = ko ? 'Esausto' : `${q.hp}/${q.max} PS`; const b = P.querySelector('.hp i'), t = P.querySelector('.stt'); b.style.width = p + '%'; b.className = p < 25 ? 'l' : p < 50 ? 'm' : ''; t.textContent = q.st && !ko ? SC[q.st][0] : ''; t.style.background = q.st && !ko ? SC[q.st][1] : 'none';
+    // squadre in verticale: dal lato della squadra, fuori dalla colonna se c'è posto, altrimenti attaccata alla colonna verso l'interno; in orizzontale: sopra o sotto la fila
+    const w = P.offsetWidth, h = P.offsetHeight, a = $('q' + s).children[i].getBoundingClientRect(); let x, y;
+    if (up) { x = out === !s ? r.right + g : r.left - g - w; y = a.top + a.height / 2 - h / 2; }
+    else { const over = r.top - g - 8, under = innerHeight - r.bottom - g - 8, top = s ? under < h && over > under : over >= h || over > under; x = a.left + a.width / 2 - w / 2; y = top ? r.top - g - h : r.bottom + g; }
+    P.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, x)))}px,${Math.round(Math.max(8, Math.min(innerHeight - h - 8, y)))}px)`;
+  }
+  { const T = $('ring'), of = e => e.target.closest('.pk'); T.addEventListener('pointerover', e => { const b = of(e); if (e.pointerType === 'mouse') b ? aim(+b.dataset.s, +b.dataset.i) : aim(null); }); T.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') aim(null); });
+    T.addEventListener('focusin', e => { const b = of(e); if (b && b.matches(':focus-visible')) aim(+b.dataset.s, +b.dataset.i); }); T.addEventListener('focusout', () => aim(null)); T.addEventListener('click', e => { const b = of(e); if (b) aim(+b.dataset.s, +b.dataset.i); });
+    document.addEventListener('pointerdown', e => { if (seen && !e.target.closest('.pk')) aim(null); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && seen) aim(null); }); addEventListener('scroll', () => seen && peek(), { passive: true }); }
   // Il testo si scrive una lettera alla volta; la parte che manca occupa già il suo posto.
   let words = '', typed = 0, since = 0;
   const voice = (t, now) => { words = t; typed = now || calm || run.fast ? t.length : 0; since = clock; const p = document.createElement('p'); p.append(document.createElement('span'), document.createElement('u')); $('say').replaceChildren(p); spell(); };
@@ -372,11 +412,11 @@
     if ('wx' in e) wx = e.wx; if ('ter' in e) ter = e.ter; if ('cant' in e) home(e.cant);
     if (bare.has(e.t)) { if (e.t === 'end') { voice(e.txt); [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .2, 'square', .05, i * .13)); } return; }
     if (e.t === 'in') {
-      base[s] = FX.pose(); ease[s] = 0;
+      base[s] = FX.pose(); ease[s] = 0; fight.on[s] = e.i;
       Object.assign(m, blank(), { id: e.id, b: e.b, z: e.z, tera: e.tera }); fight.h[s] = { k: s + '-' + e.i + Math.random(), n: named(e), tera: e.tera, hp: e.hp, max: e.max, st: e.st }; voice(e.txt); beep(260, 620, .22, 'square', .05);
       const [x, y] = mid(s); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; part(x, y + 20, Math.cos(a) * .1, Math.sin(a) * .07, 380, i % 2 ? '#fff' : '#ffd447', 4); }
       await wait(380, t => { m.a = 1; m.tint = 1 - t; m.scale = .2 + .8 * t; }); m.tint = 0; m.scale = 1; cry(e.id, e.b); hud(s); await wait(620);
-    } else if (e.t === 'out') { voice(e.txt); await wait(420); await wait(260, t => { m.tint = t; m.scale = 1 - .85 * t; m.a = 1 - t * .3; }); m.a = 0; m.id = null; base[s] = FX.pose(); $('h' + s).classList.remove('show'); }
+    } else if (e.t === 'out') { voice(e.txt); await wait(420); await wait(260, t => { m.tint = t; m.scale = 1 - .85 * t; m.a = 1 - t * .3; }); m.a = 0; m.id = null; base[s] = FX.pose(); fight.on[s] = null; squad(s); $('h' + s).classList.remove('show'); }
     else if (e.t === 'mv') { if (e.txt) { voice(e.txt); await wait(e.still && !e.prep ? 600 : 330); } await cast(s, e, i); }
     else if (e.t === 'miss') { sfx(SFX.CUE.miss, s); home(1 - s); await wait(260, t => { m.x = (s ? 1 : -1) * 26 * Math.sin(t * 3.14); }); m.x = 0; await say(e.txt); }
     else if (e.t === 'hp') {
@@ -385,8 +425,8 @@
       if (e.d < 0) { m.hit = e.why === 'colpo' ? 420 : 240; if (e.why === 'colpo') { sfx([...SFX.CUE[e.e > 1 ? 'super' : e.e < 1 ? 'weak' : 'hit'], ...(e.cr ? SFX.CUE.crit : [])], s); if (e.e > 1 || e.cr) { shake = 300; flash = 130; } } else { sfx(SFX.CUE[e.why] || SFX.CUE.hurt, s, .7); const c = { brn: '#e8542f', psn: '#8a4aa8', tox: '#8a4aa8' }[e.why] || '#9a7748'; for (let i = 0; i < 10; i++) part(x + (Math.random() - .5) * 44, y + 24, 0, -.06, 500, c, 3); } } else { sfx(SFX.CUE.heal, s); for (let i = 0; i < 14; i++) part(x + (Math.random() - .5) * 54, y + 30, 0, -.08, 560, i % 2 ? '#8af0a0' : '#fff', 3); }
       await wait(480); await count; if (act) await act; h.see = null; const more = fight.ev[i + 1], last = !(more && more.t === 'hp' && more.why === 'colpo'); if (!last && e.why === 'colpo') { /* i colpi in serie si susseguono: il testo arriva con l’ultimo */ } else if (e.txt) await say(e.txt, 620); else if (e.why === 'colpo') await wait(260);
     } else if (e.t === 'boost') { const [x, y] = mid(s), c = e.n > 0 ? '#ffb030' : '#5080e0'; sfx(SFX.CUE[e.n > 0 ? 'up' : 'down'], s); for (let i = 0; i < 18; i++) part(x + (Math.random() - .5) * 56, y + (e.n > 0 ? 34 : -30), 0, e.n > 0 ? -.11 : .11, 520, c, 3); await say(e.txt, 620); }
-    else if (e.t === 'st') { h.st = e.st; hud(s); if (!e.st) { await say(e.txt); return; } const [x, y] = mid(s); for (let i = 0; i < 16; i++) part(x + (Math.random() - .5) * 50, y + (Math.random() - .5) * 44, 0, -.03, 560, SC[e.st][1], 4); sfx(SFX.CUE[e.st] || SFX.CUE.hurt, s); await say(e.txt); }
-    else if (e.t === 'ko') { fight.ko[s].add(e.i); hud(s); cry(m.id, m.b, true); voice(e.txt); await wait(460, t => { m.sink = t; }); m.a = 0; m.id = null; base[s] = FX.pose(); ease[s] = 0; await wait(480); $('h' + s).classList.remove('show'); }
+    else if (e.t === 'st') { h.st = e.st; if (e.all) fight.now[s].forEach(q => { q.st = null; }); hud(s); if (!e.st) { await say(e.txt); return; } const [x, y] = mid(s); for (let i = 0; i < 16; i++) part(x + (Math.random() - .5) * 50, y + (Math.random() - .5) * 44, 0, -.03, 560, SC[e.st][1], 4); sfx(SFX.CUE[e.st] || SFX.CUE.hurt, s); await say(e.txt); }
+    else if (e.t === 'ko') { fight.ko[s].add(e.i); hud(s); cry(m.id, m.b, true); voice(e.txt); await wait(460, t => { m.sink = t; }); m.a = 0; m.id = null; base[s] = FX.pose(); ease[s] = 0; fight.on[s] = null; squad(s); await wait(480); $('h' + s).classList.remove('show'); }
     else if (e.t === 'zen') {
       const [x, y] = mid(s); voice(e.txt); beep(110, 1400, .9, 'triangle', .09);
       await wait(900, t => { m.tint = t; const a = Math.random() * 6.3, r = 54 * (1 - t * .5); part(x + Math.cos(a) * r, y + Math.sin(a) * r, -Math.cos(a) * .12, -Math.sin(a) * .12, 300, ['#ffd447', '#ff8ac0', '#7af0e8', '#fff'][Math.random() * 4 | 0], 4); });
@@ -408,12 +448,12 @@
     if (match) r.events.forEach(e => { if (e.txt) e.txt = e.txt.replace(/[Ll]a squadra Kyogre|squadra Kyogre/g, match.names[0]).replace(/[Ll]a squadra Groudon|squadra Groudon/g, match.names[1]).replace(/^Tocca a te, (.*)!$/, `${match.names[0]} manda in campo $1!`); });
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { AC = null; }
     let n; do n = Math.random() * ARENE.list.length | 0; while (n === arena); arena = n; bg = bmp(ARENE.draw(n)); $('arena').textContent = ARENE.list[n].n; $('arena').classList.remove('off');
-    run = { id: run.id + 1, sp: run.sp, pause: false, fast: false }; const id = run.id; A = [blank(), blank()]; fx = []; acts = []; nums = []; base = [FX.pose(), FX.pose()]; ease = [0, 0]; wx = ter = impact = null; flash = shake = 0; fight = { ev: r.events, n: 0, sum: 0, T, h: [{}, {}], ko: [new Set(), new Set()] };
+    run = { id: run.id + 1, sp: run.sp, pause: false, fast: false }; const id = run.id; A = [blank(), blank()]; fx = []; acts = []; nums = []; base = [FX.pose(), FX.pose()]; ease = [0, 0]; wx = ter = impact = null; flash = shake = 0; fight = { ev: r.events, n: 0, sum: 0, T, h: [{}, {}], ko: [new Set(), new Set()], on: [null, null], now: T.map(t => t.m.map(m => { const hp = ENG.stats(D[m.id], 0).hp; return { hp, max: hp, st: null }; })) }; aim(null);
     if (AC) for (const t of T) for (const m of t.m) for (const b of D[m.id].from ? [0, 1] : [0]) SOUND.load(AC, voices(m.id, b));
     SOUND.music('lotta');
     await SCENE.swap(() => {
-  $('menu').hidden = $('asta').hidden = true; tell(''); $('say').replaceChildren(); $('back').textContent = match ? 'Torna all’asta' : 'Torna al menu'; $('fight').hidden = false; $('res').hidden = true; $('log').innerHTML = ''; $('pause').textContent = 'Pausa'; for (const i of ['h0', 'h1']) { $(i).classList.remove('show'); $(i).innerHTML = ''; delete $(i).dataset.k; } $('pause').disabled = $('skip').disabled = false; scrollTo(0, 0);
-      last = performance.now(); requestAnimationFrame(frame);
+  $('menu').hidden = $('asta').hidden = true; tell(''); $('say').replaceChildren(); $('back').textContent = match ? 'Torna all’asta' : 'Torna al menu'; $('fight').hidden = false; $('res').hidden = true; $('log').innerHTML = ''; squads(); $('pause').textContent = 'Pausa'; for (const i of ['h0', 'h1']) { $(i).classList.remove('show'); $(i).innerHTML = ''; delete $(i).dataset.k; } $('pause').disabled = $('skip').disabled = false; scrollTo(0, 0);
+      place(); last = performance.now(); requestAnimationFrame(frame);
     });
     try { await say('Le squadre entrano in campo!', 700); for (let i = 0; i < r.events.length; i++) await play(r.events[i], i); } catch (x) { if (x === 'stop') return; throw x; }
     if (run.id !== id) return; $('pause').disabled = $('skip').disabled = true; fx = [];
@@ -423,10 +463,10 @@
     $('res').innerHTML = `<h2>${r.draw ? 'Pareggio' : `Vince ${label(r.win)}`}</h2><p>Turni: ${r.turns}. Pokémon ancora in piedi: ${r.left[r.win]}. Rigiocando lo scontro 100 volte, le vittorie si dividono così:</p><div class="odd"><div class="lag" style="width:${p}%">${p > 14 ? short(0) + ' ' + p + '%' : ''}</div><div class="cor">${p < 86 ? short(1) + ' ' + (100 - p) + '%' : ''}</div></div><div class="acts"><button id="again">Rivincita</button>${dice ? '<button id="more">Altro scontro random</button>' : ''}<button id="edit">${match ? 'Torna all’asta' : dice ? 'Torna al menu' : 'Cambia squadre'}</button></div>`;
     SOUND.music('vittoria'); $('res').hidden = false; $('again').onclick = start; if (dice) $('more').onclick = e => { e.target.disabled = true; gamble(); }; $('edit').onclick = quit; $('res').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }
-  const quit = () => { run.id++; run.fast = false; SFX.hush(); SOUND.music(match ? 'asta' : 'menu'); SCENE.swap(() => { $('fight').hidden = true; $(match ? 'asta' : 'menu').hidden = false; scrollTo(0, 0); }); };
+  const quit = () => { run.id++; run.fast = false; aim(null); SFX.hush(); SOUND.music(match ? 'asta' : 'menu'); SCENE.swap(() => { $('fight').hidden = true; $(match ? 'asta' : 'menu').hidden = false; scrollTo(0, 0); }); };
   // ---------- Minigioco aste ----------
   const leave = () => { SOUND.music('menu'); return SCENE.swap(() => { $('asta').hidden = true; $('menu').hidden = false; match = null; draw(); scrollTo(0, 0); }); };
-  const gif = n => `${API.SPRITES}versions/generation-v/black-white/animated/${n}.gif`; SCENE.sky($('sky'), gif); SCENE.duel($('duel'), gif);
+  SCENE.sky($('sky'), gif); SCENE.duel($('duel'), gif);
   const auction = AUCTION_UI({
     D, EL, ICONS, cv, paint, sheet, fit, calm, leave, catalog: () => C, fetch: async L => (await bring(L)).ids,
     fight: (T, names) => { match = { T, names }; dice = null; start(); },
@@ -441,9 +481,15 @@
   $('pause').onclick = () => { run.pause = !run.pause; $('pause').textContent = run.pause ? 'Riprendi' : 'Pausa'; };
   $('speed').onclick = () => { run.sp = { 1: 2, 2: 4, 4: 1 }[run.sp]; $('speed').textContent = `Velocità ${run.sp}×`; };
   $('skip').onclick = () => { run.fast = true; run.pause = false; SFX.hush(); acts = []; nums = []; };
-  // Il pulsante della musica compare solo se nella cartella c'è almeno un brano.
-  SOUND.ui(on => { const b = $('mus'); b.hidden = false; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Musica attiva' : 'Musica spenta'; }); $('mus').onclick = SOUND.toggle; SOUND.music('menu');
-  $('snd').onclick = () => { sound = !sound; $('snd').setAttribute('aria-pressed', sound); $('snd').textContent = sound ? 'Suoni attivi' : 'Suoni spenti'; };
+  SOUND.music('menu');
+  // Impostazioni: valgono subito, anche a scontro in corso.
+  const mute = () => { sound = SETTINGS.get('audio'); $('snd').setAttribute('aria-pressed', sound); $('snd').textContent = sound ? 'Suoni attivi' : 'Suoni spenti'; }; mute(); $('snd').onclick = () => SETTINGS.set('audio', !sound);
+  SETTINGS.on(k => { if (k === 'audio') { mute(); if (!sound) SFX.hush(); } if (k === 'numbers' && !SETTINGS.get(k)) nums = []; if (k === 'anim') { calm = SETTINGS.calm; $('lugia').src = gif(249, calm); if (calm) { acts = []; fx = []; base = [FX.pose(), FX.pose()]; ease = [0, 0]; shake = flash = 0; } } });
+  RADIAL({
+    // Una finestra aperta mette in pausa lo scontro; chi l'aveva già in pausa la ritrova così.
+    pause: () => { if ($('fight').hidden || run.pause || run.fast || $('pause').disabled) return null; run.pause = true; const id = run.id; return () => { if (run.id === id) run.pause = false; }; },
+    test: k => { if (SETTINGS.TUNE.includes(k)) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { return; } if (k === 'cries') SOUND.cry(AC, [D[S.look] ? DEX.species.get(D[S.look].species).num : 25], false, () => sound); else if (sound) SFX.play(AC, SFX.CUE.super); },
+  });
   addEventListener('claude:export', e => e.detail.setRows('#grid', D.map(s => ({ Pokémon: s.n, Tipi: s.els.map(x => EL[x].n).join(', '), Set: s.builds.map(b => b.n).join(', '), Descrizione: s.d }))));
   const boot = d => { try { load(d); } catch (e) { /* si tiene ciò che c'è */ } if (!cur()) S.sel = null; else S.look = cur().id; draw(); };
   stock(); document.querySelector('h1').innerHTML = [...'Brumaluna'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('');

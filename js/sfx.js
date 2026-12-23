@@ -92,9 +92,10 @@
 
   // ---------- Riproduzione ----------
   const rigs = new WeakMap(); let live = [];
+  const level0 = () => (G.SETTINGS ? SETTINGS.vol('moves') : 1);
   function rig(ac, out) {
     let R = rigs.get(ac); if (R) return R; const len = ac.sampleRate * 2, mk = step => { const b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < len; i++) { if (i % step === 0) v = Math.random() * 2 - 1; d[i] = v; } return b; };
-    const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .003; c.release.value = .12; const g = ac.createGain(); g.gain.value = .9; c.connect(g).connect(out || ac.destination); R = { white: mk(1), crisp: mk(max(2, round(ac.sampleRate / 9000))), bus: c }; rigs.set(ac, R); return R;
+    const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .003; c.release.value = .12; const g = ac.createGain(); g.gain.value = .9 * level0(); if (G.SETTINGS) SETTINGS.on(() => g.gain.setTargetAtTime(.9 * level0(), ac.currentTime, .03)); c.connect(g).connect(out || ac.destination); R = { white: mk(1), crisp: mk(max(2, round(ac.sampleRate / 9000))), bus: c }; rigs.set(ac, R); return R;
   }
   function play(ac, list, o = {}) {
     const R = rig(ac), sp = o.speed || 1, bus = ac.createGain(), T = ac.currentTime + .005; bus.gain.value = o.v || 1; let to = bus;

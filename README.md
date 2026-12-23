@@ -15,16 +15,27 @@ Gli scontri seguono le regole ufficiali della nona generazione, al livello 50 co
 - `js/import.js`: unisce le due fonti; per chi non ha un set ne compone due con le mosse che impara
 - `js/engine.js`: collega il motore al gioco, con l’IA e la cronaca in italiano
 - `js/arenas.js`: arene disegnate dal codice
-- `js/scene.js`: scena notturna del menu, cielo dell’asta e dissolvenza fra le schermate
+- `js/duel-art.js`: mare e vulcano dietro lo scontro
+- `js/sky-art.js`: mare di notte della homepage e tramonto dell’asta
+- `js/scene.js`: scena notturna del menu, cielo dell’asta, animazioni degli sfondi e dissolvenza fra le schermate
 - `js/moves-fx.js`: le animazioni, una riga per ogni mossa
 - `js/fx.js`: effetti in pixel art, movimenti, meteo, cifre dei danni; in cima c’è la grammatica delle ricette
 - `js/sfx.js`: suoni delle mosse, sintetizzati seguendo la stessa ricetta dell’animazione
-- `js/tunes.js`: brani originali in stile 8 bit per menu, asta, lotta e vittoria (spartiti e sintetizzatore)
-- `js/sound.js`: versi dei Pokémon (da PokéAPI) e musica; per usare brani propri al posto di quelli originali vedi `musica/LEGGIMI.txt`
+- `js/tunes.js`: brani originali in stile 8 bit per menu, asta, lotta (sette, sorteggiati) e vittoria (spartiti e sintetizzatore)
+- `js/sound.js`: versi dei Pokémon (da PokéAPI) e riproduzione della musica
+- `js/settings.js`: preferenze (animazioni, danni, suoni, volumi), salvate nel browser solo se cambiate
+- `js/radial.js`: la Poké Ball in alto a destra, il suo menu e le finestre Informazioni (privacy, crediti) e Impostazioni
 - `js/auction.js`: regole del minigioco ad aste (estrazione, filtri, offerte)
 - `js/auction-ui.js`: schermata del minigioco
 - `js/app.js`: menu e regia dello scontro
 - `style.css`: colori, cornici e animazioni (i colori sono in cima al file)
 - `tools/serve.py`: server locale (`python3 tools/serve.py`, poi http://127.0.0.1:8791)
 - `tools/build-sim.js`: ricrea il file del motore per aggiornarlo
+- `tools/make-share.js`: ridisegna `favicon.ico` e le immagini in `img/` (icone e anteprima per WhatsApp e Discord)
 - `node test/engine.test.js`, `node test/import.test.js`, `node test/moves-fx.test.js`, `node test/auction.test.js`: controlli
+
+## Note legali
+
+Progetto amatoriale, gratuito e non ufficiale: non è affiliato, sponsorizzato o approvato da Nintendo, Creatures, GAME FREAK o The Pokémon Company. Pokémon, i personaggi, le immagini e i versi appartengono ai rispettivi titolari. Il motore degli scontri ha licenza MIT (`vendor/LICENSE-battle-sim.txt`), i caratteri Jersey licenza OFL (`fonts/OFL-jersey.txt`).
+
+Nessun cookie né statistiche; font e codice sono serviti dal sito. Se cambi i servizi esterni, aggiorna la Content-Security-Policy e l’informativa in `index.html`.
