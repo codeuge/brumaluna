@@ -14,7 +14,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://pokeapi.co https://raw.githubusercontent.com https://pkmn.github.io; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="preload" href="fonts/jersey-15-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=123">
+<link rel="stylesheet" href="style.css?v=138">
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -24,7 +24,7 @@
     <header><h1 aria-label="Brumaluna"></h1><p>Scegli i Pokémon, premi il tasto, guardali combattere.</p></header>
     <div id="vs" role="group" aria-label="Squadre">
       <div class="team lag" id="t0"></div>
-      <div class="go"><button id="sim"><span>Simula scontro</span></button><p id="hint" role="status"></p><button id="rand">Simula scontro random</button><button id="toasta">Minigioco aste</button></div>
+      <div class="go"><button id="sim" data-tip="go:sim" aria-describedby="hint"><span>Simula scontro</span></button><p id="hint" role="tooltip"></p><button id="rand" data-tip="go:rand">Simula scontro random</button><button id="toasta" data-tip="go:asta">Minigioco aste</button></div>
       <div class="team cor" id="t1"></div>
     </div>
   </section>
@@ -101,25 +101,26 @@
   <details id="hist"><summary>Cronaca dello scontro</summary><ol id="log"></ol></details>
 </main>
 <div id="peek" role="tooltip" hidden></div>
-<script src="vendor/battle-sim.js?v=123"></script>
-<script src="js/data.js?v=123"></script>
-<script src="js/arenas.js?v=123"></script>
-<script src="js/engine.js?v=123"></script>
-<script src="js/api.js?v=123"></script>
-<script src="js/sets.js?v=123"></script>
-<script src="js/import.js?v=123"></script>
-<script src="js/settings.js?v=123"></script>
-<script src="js/duel-art.js?v=123"></script>
-<script src="js/sky-art.js?v=123"></script>
-<script src="js/scene.js?v=123"></script>
-<script src="js/moves-fx.js?v=123"></script>
-<script src="js/fx.js?v=123"></script>
-<script src="js/sfx.js?v=123"></script>
-<script src="js/tunes.js?v=123"></script>
-<script src="js/sound.js?v=123"></script>
-<script src="js/auction.js?v=123"></script>
-<script src="js/auction-ui.js?v=123"></script>
-<script src="js/radial.js?v=123"></script>
-<script src="js/app.js?v=123"></script>
+<script src="vendor/battle-sim.js?v=138"></script>
+<script src="js/data.js?v=138"></script>
+<script src="js/arenas.js?v=138"></script>
+<script src="js/engine.js?v=138"></script>
+<script src="js/api.js?v=138"></script>
+<script src="js/sets.js?v=138"></script>
+<script src="js/import.js?v=138"></script>
+<script src="js/settings.js?v=138"></script>
+<script src="js/duel-art.js?v=138"></script>
+<script src="js/sky-art.js?v=138"></script>
+<script src="js/scene.js?v=138"></script>
+<script src="js/moves-fx.js?v=138"></script>
+<script src="js/fx.js?v=138"></script>
+<script src="js/sfx.js?v=138"></script>
+<script src="js/tunes.js?v=138"></script>
+<script src="js/sound.js?v=138"></script>
+<script src="js/auction.js?v=138"></script>
+<script src="js/auction-ui.js?v=138"></script>
+<script src="js/radial.js?v=138"></script>
+<script src="js/tips.js?v=138"></script>
+<script src="js/app.js?v=138"></script>
 </body>
 </html>

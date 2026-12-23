@@ -17,6 +17,7 @@ Gli scontri seguono le regole ufficiali della nona generazione, al livello 50 co
 - `js/arenas.js`: arene disegnate dal codice
 - `js/duel-art.js`: mare e vulcano dietro lo scontro
 - `js/sky-art.js`: mare di notte della homepage e tramonto dell’asta
+- `js/tips.js`: spiegazioni al passaggio del mouse nella scheda del Pokémon
 - `js/scene.js`: scena notturna del menu, cielo dell’asta, animazioni degli sfondi e dissolvenza fra le schermate
 - `js/moves-fx.js`: le animazioni, una riga per ogni mossa
 - `js/fx.js`: effetti in pixel art, movimenti, meteo, cifre dei danni; in cima c’è la grammatica delle ricette
@@ -32,6 +33,7 @@ Gli scontri seguono le regole ufficiali della nona generazione, al livello 50 co
 - `tools/serve.py`: server locale (`python3 tools/serve.py`, poi http://127.0.0.1:8791)
 - `tools/build-sim.js`: ricrea il file del motore per aggiornarlo
 - `tools/make-share.js`: ridisegna `favicon.ico` e le immagini in `img/` (icone e anteprima per WhatsApp e Discord)
+- `tools/make-cursors.js`: ridisegna i cursori in `img/cursori/`
 - `node test/engine.test.js`, `node test/import.test.js`, `node test/moves-fx.test.js`, `node test/auction.test.js`: controlli
 
 ## Note legali

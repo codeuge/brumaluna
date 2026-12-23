@@ -12,8 +12,8 @@
   const cv = (id, z, tera, base) => `<canvas width="92" height="92" data-s="${id}" ${base ? 'data-b="1"' : ''} ${z ? `data-z="1" data-t="${tera || ''}"` : ''} aria-hidden="true"></canvas>`;
   const paint = root => root.querySelectorAll('canvas[data-s]').forEach(c => c.getContext('2d').drawImage(spr(+c.dataset.s, false, !!c.dataset.z, c.dataset.t, !!c.dataset.b), 0, 0));
   // Etichetta di un tipo: simbolo ufficiale e nome, oppure solo il simbolo.
-  const badge = (t, bare) => `<span class="el${bare ? ' bare' : ''}" style="background:${TERA[t].c}" title="${TERA[t].n}"><img src="${ICONS}${TERA[t].i}.png" alt="${bare ? TERA[t].n : ''}" width="20" height="20">${bare ? '' : `<b>${TERA[t].n}</b>`}</span>`;
-  const els = (a, bare) => `<div class="els">${a.map(e => badge(e, bare)).join('')}</div>`;
+  const badge = (t, bare, m) => `<span class="el${bare ? ' bare' : ''}"${m == null ? '' : ` data-tip="type:${t}:${m}"`} style="background:${TERA[t].c}" title="${TERA[t].n}"><img src="${ICONS}${TERA[t].i}.png" alt="${bare ? TERA[t].n : ''}" width="20" height="20">${bare ? '' : `<b>${TERA[t].n}</b>`}</span>`;
+  const els = (a, bare, m) => `<div class="els">${a.map(e => badge(e, bare, m)).join('')}</div>`;
 
   const empty = () => ({ m: [], ace: -1 });
   const okTeam = t => t && Array.isArray(t.m) && t.m.length <= 6 && t.m.every(x => D[x.id] && D[x.id].builds[x.b]);
@@ -75,7 +75,7 @@
     });
     if (at) { const b = box.querySelector(at) || box.querySelector('.who,.slot'); if (b) b.focus({ preventScroll: true }); }
     const miss = S.T.findIndex(t => !t.m.length); $('sim').disabled = $('sim2').disabled = miss >= 0;
-    $('hint').textContent = miss >= 0 ? `Scegli almeno un Pokémon per la ${NAMES[miss].replace("S", "s")}.` : `${S.T[0].m.length} contro ${S.T[1].m.length}. Arena a sorpresa.`;
+    $('hint').textContent = miss < 0 ? '' : S.T.every(t => !t.m.length) ? 'Scegli almeno un Pokémon per squadra.' : `Scegli almeno un Pokémon per la ${NAMES[miss].replace("S", "s")}.`; // si vede solo passando sul pulsante spento
   }
   // Il catalogo si costruisce una volta sola; poi cambiano solo i colori e i filtri.
   let C = [], tiles = [], F = '', GEN = 0;
@@ -96,17 +96,18 @@
     $('grid').lastElementChild.hidden = shown > 0;
   }
   // Le parti della scheda di un Pokémon, usate dal menu e dall'asta.
-  function sheet(s, { tera = true, id = 'morph' } = {}) {
+  function sheet(s, { tera = true } = {}) {
     const B = s.builds[0], v = ENG.stats(s, 0);
-    const N = DEX.natures.get(B.nature), K = { Physical: 'Fisico', Special: 'Speciale', Status: 'Stato' }, src = S.X[s.id].source, evs = Object.entries(B.evs).filter(e => e[1]).map(([k, x]) => `${x} ${ST[k]}`).join(', ');
+    const view = (t, c, x) => `<div>${c.replace('<canvas', `<canvas data-tip="${t}"`)}<span data-tip="${t}">${x}</span></div>`;
+    const tip = (t, x) => `<span class="tip" tabindex="0" data-tip="${t}">${x}</span>`; const N = DEX.natures.get(B.nature), K = { Physical: 'Fisico', Special: 'Speciale', Status: 'Stato' }, src = S.X[s.id].source, evs = Object.entries(B.evs).filter(e => e[1]).map(([k, x]) => `${x} ${ST[k]}`).join(', ');
     return {
-      head: `<div class="top"><h2>${s.n}</h2>${els(s.els)}</div><p class="d">${s.d || ''}</p>`,
-      pair: `<div class="pair">${s.from ? `<div>${cv(s.id, 0, '', 1)}Inizio</div><div>${cv(s.id)}In battaglia</div>` : `<div>${cv(s.id)}Base</div>${tera ? `<div>${cv(s.id, 1, B.tera)}Tera ${TERA[B.tera].n}</div>` : ''}`}</div>`,
-      moves: `<ul class="mv">${B.moves.map(k => { const x = DEX.moves.get(k); return `<li>${badge(x.type)}<b>${nome('moves', x.id)}</b><small><span>${K[x.category]}</span><span>${x.basePower > 1 ? x.basePower : '–'}</span><span>${x.accuracy === true ? '–' : x.accuracy + '%'}</span></small></li>`; }).join('')}</ul>`,
-      data: `<dl>${[['Abilità', nome('abilities', B.ability) + (s.from && s.from.after !== B.ability ? `, poi ${nome('abilities', s.from.after)}` : '')], ['Strumento', s.from ? `<span class="tip" tabindex="0" aria-describedby="${id}">${B.item ? nome('items', B.item) : 'nessuno'}</span><span id="${id}" class="morph" role="tooltip">Entra in campo come ${s.from.n} e si trasforma ${/Primal/.test(s.species) ? 'appena entra' : s.from.mid ? 'solo dopo essere sceso sotto metà PS e aver raggiunto la Forma Perfetta' : 'alla prima mossa'}.${/Primal/.test(s.species) ? '' : ' Ogni squadra può farlo una sola volta a scontro.'}</span>` : B.item ? nome('items', B.item) : 'nessuno'], ['Natura', NATURE[B.nature] || B.nature]].map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>`,
-      note: `${src === 'smogon' ? '<p class="src"><small>Set da <a href="https://www.smogon.com/dex/" target="_blank" rel="noopener">Smogon</a>.</small>' : `<p class="src"><small>${src === 'learnset' ? 'Nessun set su Smogon: mosse che impara.' : '&nbsp;'}</small>`}
-      <small>Livello 50, IV 31 in tutte le statistiche</small><small>EV: ${evs}</small></p>`,
-      stats: `<div>${Object.keys(ST).map(k => `<div class="stat${N.plus === k ? ' su' : N.minus === k ? ' giu' : ''}"><span>${ST[k]}</span><b>${v[k]}</b><div><i style="width:${Math.min(100, v[k] / (k === 'hp' ? 2.6 : 2.2))}%"></i></div></div>`).join('')}<div class="stat bst"><span>BST</span><b>${s.st.reduce((a, b) => a + b, 0)}</b></div></div>`,
+      head: `<div class="top"><h2>${s.n}</h2>${els(s.els, false, s.id)}</div><p class="d">${s.d || ''}</p>`,
+      pair: `<div class="pair">${s.from ? view(`form:from:${s.id}`, cv(s.id, 0, '', 1), 'Inizio') + view(`form:now:${s.id}`, cv(s.id), 'In battaglia') : view(`form:base:${s.id}`, cv(s.id), 'Base') + (tera ? view(`tera:${B.tera}`, cv(s.id, 1, B.tera), `Tera ${TERA[B.tera].n}`) : '')}</div>`,
+      moves: `<ul class="mv">${B.moves.map(k => { const x = DEX.moves.get(k); return `<li data-tip="move:${x.id}">${badge(x.type, false, '')}<b tabindex="0">${nome('moves', x.id)}</b><small><span data-tip="cat:${x.category}">${K[x.category]}</span><span data-tip="pow:${x.id}:${s.id}">${x.basePower > 1 ? x.basePower : '–'}</span><span data-tip="acc:${x.id}">${x.accuracy === true ? '–' : x.accuracy + '%'}</span></small></li>`; }).join('')}</ul>`,
+      data: `<dl>${[['Abilità', tip('abil:' + B.ability, nome('abilities', B.ability)) + (s.from && s.from.after !== B.ability ? `, poi ${tip('abil:' + s.from.after, nome('abilities', s.from.after))}` : '')], ['Strumento', tip(`item:${B.item || ''}:${s.id}`, B.item ? nome('items', B.item) : 'nessuno')], ['Natura', tip('nature:' + B.nature, NATURE[B.nature] || B.nature)]].map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>`,
+      note: `${src === 'smogon' ? '<p class="src"><small data-tip="src:smogon">Set da <a href="https://www.smogon.com/dex/" target="_blank" rel="noopener">Smogon</a>.</small>' : `<p class="src"><small${src === 'learnset' ? ' data-tip="src:learnset"' : ''}>${src === 'learnset' ? 'Nessun set su Smogon: mosse che impara.' : '&nbsp;'}</small>`}
+      <small data-tip="iv">Livello 50, IV 31 in tutte le statistiche</small><small data-tip="ev">EV: ${evs}</small></p>`,
+      stats: `<div>${Object.keys(ST).map(k => `<div class="stat${N.plus === k ? ' su' : N.minus === k ? ' giu' : ''}" data-tip="stat:${k}:${s.id}"><span>${ST[k]}</span><b>${v[k]}</b><div><i style="width:${Math.min(100, v[k] / (k === 'hp' ? 2.6 : 2.2))}%"></i></div></div>`).join('')}<div class="stat bst" data-tip="bst"><span>BST</span><b>${s.st.reduce((a, b) => a + b, 0)}</b></div></div>`,
     };
   }
   function info() {
@@ -372,7 +373,7 @@
   function peek() {
     const P = $('peek'); if (!seen || $('fight').hidden) { P.hidden = true; delete P.dataset.k; return; }
     const { s, i } = seen, id = fight.T[s].m[i].id, c = D[id], q = fight.now[s][i], ko = fight.ko[s].has(i), p = ko ? 0 : q.hp / q.max * 100, k = s + '-' + i, ace = fight.T[s].ace === i;
-    const fresh = P.dataset.k !== k; if (fresh) { const h = sheet(c, { id: 'peekm' }); P.dataset.k = k; P.hidden = false; P.className = s ? 'cor' : 'lag'; P.innerHTML = '<div class="half">' + h.head + '<div class="now"><div class="hp"><i></i></div><b></b><span class="stt"></span></div>' + h.moves + h.note + '</div><div class="half">' + h.data + (c.from ? `<p class="turns">Si trasforma in ${c.from.n}</p>` : ace ? `<p class="turns">Può teracristallizzare: ${badge(c.builds[0].tera)}</p>` : '') + h.stats + '</div>'; }
+    const fresh = P.dataset.k !== k; if (fresh) { const h = sheet(c); P.dataset.k = k; P.hidden = false; P.className = s ? 'cor' : 'lag'; P.innerHTML = '<div class="half">' + h.head + '<div class="now"><div class="hp"><i></i></div><b></b><span class="stt"></span></div>' + h.moves + h.note + '</div><div class="half">' + h.data + (c.from ? `<p class="turns">Si trasforma in ${c.from.n}</p>` : ace ? `<p class="turns">Può teracristallizzare: ${badge(c.builds[0].tera)}</p>` : '') + h.stats + '</div>'; }
     const up = $('fight').classList.contains('cols'), wide = !up && roomy.matches, r = $('q' + s).getBoundingClientRect(), g = 10, room = (s ? r.left : innerWidth - r.right) - g - 8, out = up && room >= 340; P.style.width = out ? Math.min(400, room) + 'px' : ''; P.classList.toggle('slim', out && room < 392); if (fresh || P.classList.contains('wide') !== wide) { P.classList.toggle('wide', wide); fit(P); }
     P.querySelector('.now b').textContent = ko ? 'Esausto' : `${q.hp}/${q.max} PS`; const b = P.querySelector('.hp i'), t = P.querySelector('.stt'); b.style.width = p + '%'; b.className = p < 25 ? 'l' : p < 50 ? 'm' : ''; t.textContent = q.st && !ko ? SC[q.st][0] : ''; t.style.background = q.st && !ko ? SC[q.st][1] : 'none';
     // squadre in verticale: dal lato della squadra, fuori dalla colonna se c'è posto, altrimenti attaccata alla colonna verso l'interno; in orizzontale: sopra o sotto la fila

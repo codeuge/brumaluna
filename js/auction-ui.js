@@ -44,7 +44,7 @@ window.AUCTION_UI = ({ D, EL, ICONS, cv, paint, sheet, fit, catalog, fetch, figh
       const s = g.sold, n = D[s.id].n; act = `<p class="say big" role="status">${s.by == null ? `Nessuna offerta: ${n} va gratis a ${WHO[s.to]}.` : s.sign > 0 ? `${WHO[s.to]} prende ${n} per ${cr(s.x)}!` : `${WHO[s.to]} prende ${n} e riceve ${cr(s.x)} da ${WHO[s.by]}!`}</p><div class="bid"><button class="add" data-a="next">${g.n + 1 < LOTS ? 'Prossimo Pokémon' : 'Vedi le squadre'}</button></div>`;
     }
     const mid = q === 'end' ? `<section class="card done"><h2>Asta finita!</h2>${g.gifts.length ? `<p>Una squadra era già completa: ${g.gifts.map(i => D[i].n).join(', ')} ${g.gifts.length > 1 ? 'sono andati' : 'è andato'} gratis all’altra.</p>` : ''}<p>${o.tera ? 'Se volete, cliccate nella vostra squadra il Pokémon che userà la Tera, uno a testa. Chi megaevolve non può.' : 'Le squadre sono pronte.'}</p><button class="add" data-a="fight">Combattete!</button><button data-a="keep">Porta le squadre nel menu</button><button data-a="new">Nuova asta</button></section>`
-      : `<section class="card"><div id="lot" class="${fresh && q === 'bid' && !b && !g.passed ? 'new' : ''}">${(h => `<div>${h.head}${h.pair}${h.note}</div><div>${h.moves}${h.data}${h.stats}</div>`)(sheet(D[id], { tera: o.tera, id: 'morph2' }))}</div>${act}</section>`;
+      : `<section class="card"><div id="lot" class="${fresh && q === 'bid' && !b && !g.passed ? 'new' : ''}">${(h => `<div>${h.head}${h.pair}${h.note}</div><div>${h.moves}${h.data}${h.stats}</div>`)(sheet(D[id], { tera: o.tera }))}</div>${act}</section>`;
     return `${balls}<div class="table">${side(0)}${mid}${side(1)}</div>`;
   }
   function render() {

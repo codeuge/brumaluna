@@ -21,6 +21,12 @@
   const names = list => Promise.all(list.filter(([k, id]) => id && !NOMI[k][id]).map(async ([k, id]) => {
     const n = DEX[k].get(id).name; try { NOMI[k][id] = clean(italian((await get(PATH[k] + path(n) + '/')).names, 'name'), 40) || n; } catch (e) { if (e.status === 404) NOMI[k][id] = n; } misses.delete(k + '/' + id);
   }));
+  // Descrizione ufficiale in italiano (o, se manca, l'effetto in inglese). Si chiede solo quando serve e resta in memoria finché la pagina è aperta.
+  const TEXT = new Map();
+  function text(k, id) {
+    const key = k + '/' + id; if (!TEXT.has(key)) TEXT.set(key, get(PATH[k] + path(DEX[k].get(id).name) + '/').then(j => { const L = j.flavor_text_entries, d = clean(italian(L, 'flavor_text') || italian(L, 'text'), 400).replace(/^Strumento da dare a un Pokémon\. /, ''), en = (j.effect_entries || []).find(x => x.language && x.language.name === 'en'); return d || (en ? 'In inglese: ' + clean(en.short_effect, 400) : ''); }).catch(e => { if (e.status === 404) return ''; TEXT.delete(key); throw e; }));
+    return TEXT.get(key);
+  }
   // Elenco completo: nome, numero su PokéAPI, numero della specie e tipi. Bastano 19 richieste leggere, una volta al giorno.
   // Le forme stanno accanto alla loro specie.
   const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/', DAY = 864e5, SAVED = 'brumaluna-elenco';
@@ -37,5 +43,5 @@
     } catch (e) { if (old) return old.L; throw e; }
   }
   const title = name => name.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  G.API = { BASE, SPRITES, DAY, slug, title, get, clean, italian, names, catalog };
+  G.API = { BASE, SPRITES, DAY, slug, title, get, clean, italian, names, text, catalog };
 })(typeof window === 'undefined' ? globalThis : window);

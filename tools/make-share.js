@@ -51,8 +51,11 @@ function banner() {
   for (let y = -3; y < h + 6; y++) for (let x = -3; x < w + 3; x++) { let c = null; if (on(x, y)) c = F[Math.min(3, Math.max(0, Math.floor(y / h * 3.4 + ((x + y) % 2 ? .3 : 0))))]; else for (let j = -6; j <= 3 && !c; j++) for (let i = -3; i <= 3 && !c; i++) if (on(x + i, y + j)) c = INK; if (c) dot(im, X + x, Y + y, c); }
   return im;
 }
-const out = (f, b) => { fs.writeFileSync(path.join(ROOT, f), b); console.log(f, (b.length / 1024).toFixed(1) + ' KB'); };
-fs.mkdirSync(path.join(ROOT, 'img'), { recursive: true });
-out('favicon.ico', ico([[16, png(icon(16))], [32, png(icon(32))], [48, png(icon(16), 3)]]));
-out('img/icona-192.png', png(icon(32), 6)); out('img/icona-apple.png', png(icon(30, true), 6)); out('img/anteprima.png', png(banner(), 3));
-if (process.argv[2]) { const f = process.argv[2], L = [icon(16), icon(32), icon(30, true)], im = sheet(110, 34); for (let i = 0; i < im.w * im.h; i++) im.d.set(i % 110 < 55 ? [240, 240, 240, 255] : [40, 40, 44, 255], i * 4); lay(im, L[0], 2, 2); lay(im, L[1], 20, 1); lay(im, L[1], 57, 1); lay(im, L[0], 92, 2); fs.writeFileSync(f, png(im, 8)); }
+module.exports = { png };
+if (require.main === module) {
+  const out = (f, b) => { fs.writeFileSync(path.join(ROOT, f), b); console.log(f, (b.length / 1024).toFixed(1) + ' KB'); };
+  fs.mkdirSync(path.join(ROOT, 'img'), { recursive: true });
+  out('favicon.ico', ico([[16, png(icon(16))], [32, png(icon(32))], [48, png(icon(16), 3)]]));
+  out('img/icona-192.png', png(icon(32), 6)); out('img/icona-apple.png', png(icon(30, true), 6)); out('img/anteprima.png', png(banner(), 3));
+  if (process.argv[2]) { const f = process.argv[2], L = [icon(16), icon(32), icon(30, true)], im = sheet(110, 34); for (let i = 0; i < im.w * im.h; i++) im.d.set(i % 110 < 55 ? [240, 240, 240, 255] : [40, 40, 44, 255], i * 4); lay(im, L[0], 2, 2); lay(im, L[1], 20, 1); lay(im, L[1], 57, 1); lay(im, L[0], 92, 2); fs.writeFileSync(f, png(im, 8)); }
+}
