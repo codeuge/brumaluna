@@ -12,4 +12,5 @@ const slim = { name: 'slim', setup(b) {
 } };
 es.build({ stdin: { contents: "export { Dex, Battle, toID } from '@pkmn/sim';", resolveDir: process.cwd() }, bundle: true, format: 'iife', globalName: 'BATTLE_SIM', minify: true, plugins: [slim], platform: 'browser', define: { global: 'globalThis' }, legalComments: 'none',
   banner: { js: `/* @pkmn/sim ${version} (motore di Pokémon Showdown). Licenza MIT: vedi vendor/LICENSE-battle-sim.txt */` }, footer: { js: 'globalThis.BATTLE_SIM = BATTLE_SIM;' }, outfile: path.join(__dirname, '../vendor/battle-sim.js'), logLevel: 'info' })
-  .then(() => fs.copyFileSync(path.join(dir, 'LICENSE'), path.join(__dirname, '../vendor/LICENSE-battle-sim.txt'))).catch(() => process.exit(1));
+  // Il motore contiene anche ts-chacha20: la sua licenza MIT va riportata insieme all'altra.
+  .then(() => fs.writeFileSync(path.join(__dirname, '../vendor/LICENSE-battle-sim.txt'), [path.join(dir, 'LICENSE'), path.join(path.dirname(require.resolve('ts-chacha20/package.json', { paths: [dir] })), 'LICENSE')].map(f => fs.readFileSync(f, 'utf8').trim()).join('\n\n\n--- ts-chacha20 (https://www.npmjs.com/package/ts-chacha20), incluso nel motore ---\n\n') + '\n')).catch(() => process.exit(1));

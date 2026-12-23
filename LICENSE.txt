@@ -1,0 +1,59 @@
+LICENZA D'USO DI BRUMALUNA
+Copyright (c) 2026 codeuge (https://github.com/codeuge). Tutti i diritti riservati, salvo quanto concesso qui sotto.
+(English version below. In caso di differenze vale il testo italiano.)
+
+1. Cosa puoi fare, gratis:
+   - usare il gioco sul sito ufficiale https://codeuge.github.io/brumaluna/;
+   - scaricare il codice, eseguirlo sui tuoi dispositivi e studiarlo;
+   - modificarlo per uso esclusivamente tuo.
+
+2. Cosa non puoi fare senza un permesso scritto dell'autore:
+   - ridistribuire il codice, tutto o in parte, modificato o no, gratis o a pagamento;
+   - pubblicarlo o renderlo accessibile ad altri, per esempio su un altro sito, in un'app o in un altro repository;
+   - usarlo come base, o copiarne parti, per un'opera o un prodotto destinato a essere distribuito o reso accessibile ad altri;
+   - togliere questa licenza o le note di copyright.
+
+3. GitHub. Restano validi i diritti che i Termini di servizio di GitHub danno ai suoi utenti sui repository pubblici, come
+   vedere il codice e farne un fork dentro GitHub. Questa licenza non concede altro per quei fork.
+
+4. Materiale di altri. Questa licenza riguarda solo ciò che è dell'autore. Non riguarda, e non limita:
+   - il motore degli scontri e le librerie che contiene (vendor/), con licenza MIT: vedi vendor/LICENSE-battle-sim.txt;
+   - i caratteri Jersey (fonts/), con licenza SIL OFL: vedi fonts/OFL-jersey.txt;
+   - i dati di PokéAPI e i set di Smogon;
+   - Pokémon, i nomi, i personaggi, le immagini e i versi, che sono dei rispettivi titolari. L'autore non può concedere
+     alcun diritto su di essi.
+
+5. Durata. Se non rispetti queste condizioni, i permessi del punto 1 cessano.
+
+6. Garanzia. Il programma è fornito così com'è, senza garanzie. Nei limiti di legge, l'autore non risponde dei danni
+   derivanti dal suo uso.
+
+Restano salvi i diritti che la legge ti riconosce e che non si possono escludere.
+
+----------------------------------------------------------------------------------------------------
+
+BRUMALUNA LICENCE (courtesy translation)
+Copyright (c) 2026 codeuge (https://github.com/codeuge). All rights reserved except as granted below.
+
+1. You may, free of charge: use the game on the official site https://codeuge.github.io/brumaluna/; download the code,
+   run it on your own devices and study it; modify it solely for your own use.
+
+2. Without the author's written permission you may not: redistribute the code, in whole or in part, modified or not, free
+   or for a fee; publish it or make it available to others, for example on another site, in an app or in another
+   repository; use it as a basis for, or copy parts of it into, a work or product meant to be distributed or made
+   available to others; remove this licence or the copyright notices.
+
+3. GitHub. The rights that GitHub's Terms of Service give its users over public repositories, such as viewing and forking
+   within GitHub, remain. This licence grants nothing further for those forks.
+
+4. Third-party material. This licence covers only the author's own work. It does not cover or restrict: the battle engine
+   and the libraries it contains (vendor/, MIT); the Jersey fonts (fonts/, SIL OFL); PokéAPI data and Smogon sets;
+   Pokémon, names, characters, images and cries, which belong to their owners and over which the author can grant no
+   rights.
+
+5. Term. If you breach these conditions, the permissions in section 1 end.
+
+6. No warranty. The software is provided as is. To the extent permitted by law, the author is not liable for damages
+   arising from its use.
+
+Rights granted to you by law that cannot be excluded are unaffected.

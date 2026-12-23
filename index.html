@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Brumaluna</title>
-<meta name="description" content="Simulatore di battaglie Pokémon in pixel art, con set di Smogon e regole ufficiali della nona generazione.">
+<meta name="description" content="Simulatore amatoriale e non ufficiale di battaglie Pokémon in pixel art, con set di Smogon e regole della nona generazione.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#121a38">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="img/icona-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="img/icona-apple.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Brumaluna"><meta property="og:locale" content="it_IT">
-<meta property="og:title" content="Brumaluna"><meta property="og:description" content="Simulatore di battaglie Pokémon in pixel art: scegli le squadre e guardale combattere."><meta property="og:url" content="https://codeuge.github.io/brumaluna/">
+<meta property="og:title" content="Brumaluna"><meta property="og:description" content="Simulatore amatoriale e non ufficiale di battaglie Pokémon in pixel art: scegli le squadre e guardale combattere."><meta property="og:url" content="https://codeuge.github.io/brumaluna/">
 <meta property="og:image" content="https://codeuge.github.io/brumaluna/img/anteprima.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Luna piena in pixel art sopra un mare di notte, con la scritta Brumaluna">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://pokeapi.co https://raw.githubusercontent.com https://pkmn.github.io; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="preload" href="fonts/jersey-15-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=146">
+<link rel="stylesheet" href="style.css?v=147">
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -80,8 +80,8 @@
   </details>
   <details name="about"><summary>Crediti e marchi</summary>
     <p>Pokémon e i nomi dei Pokémon sono marchi di Nintendo. Personaggi, immagini e versi sono © Nintendo, Creatures Inc., GAME FREAK inc. e The Pokémon Company, e restano dei rispettivi titolari. Se hai diritti su un contenuto e vuoi farlo rimuovere, <a href="https://github.com/codeuge/brumaluna/issues" target="_blank" rel="noopener noreferrer">scrivi qui</a>.</p>
-    <ul><li><a href="https://pokeapi.co" target="_blank" rel="noopener noreferrer">PokéAPI</a>: dati, immagini e versi</li><li><a href="https://www.smogon.com" target="_blank" rel="noopener noreferrer">Smogon</a>: set competitivi, dalla copia di <a href="https://github.com/pkmn/smogon" target="_blank" rel="noopener noreferrer">pkmn</a></li><li><a href="https://github.com/pkmn/ps" target="_blank" rel="noopener noreferrer">Pokémon Showdown</a>: motore degli scontri, <a href="vendor/LICENSE-battle-sim.txt" target="_blank" rel="noopener noreferrer">licenza MIT</a></li><li>Jersey, di The Soft Type Project: caratteri, <a href="fonts/OFL-jersey.txt" target="_blank" rel="noopener noreferrer">licenza OFL</a></li></ul>
-    <p>Musiche, suoni delle mosse, animazioni e arene sono originali e nascono dal codice del sito.</p>
+    <ul><li><a href="https://pokeapi.co" target="_blank" rel="noopener noreferrer">PokéAPI</a>: dati, immagini e versi</li><li><a href="https://www.smogon.com" target="_blank" rel="noopener noreferrer">Smogon</a>: set competitivi, © Smogon e dei suoi collaboratori, dalla copia di <a href="https://github.com/pkmn/smogon" target="_blank" rel="noopener noreferrer">pkmn</a></li><li><a href="https://github.com/pkmn/ps" target="_blank" rel="noopener noreferrer">Pokémon Showdown</a>: motore degli scontri, <a href="vendor/LICENSE-battle-sim.txt" target="_blank" rel="noopener noreferrer">licenza MIT</a></li><li>Jersey, di The Soft Type Project: caratteri, <a href="fonts/OFL-jersey.txt" target="_blank" rel="noopener noreferrer">licenza OFL</a></li></ul>
+    <p>Musiche, suoni delle mosse, animazioni e arene sono originali e nascono dal codice del sito. Il codice si può usare e studiare, ma non ridistribuire né usare come base per qualcosa da distribuire: vedi la <a href="LICENSE.txt" target="_blank" rel="noopener noreferrer">licenza</a>.</p>
   </details>
 </div></dialog>
 <main id="asta" hidden><div id="sky" class="bg" aria-hidden="true"><canvas></canvas></div><div id="board"></div></main>
@@ -101,26 +101,26 @@
   <details id="hist"><summary>Cronaca dello scontro</summary><ol id="log"></ol></details>
 </main>
 <div id="shade"></div><div id="peek" role="tooltip" tabindex="-1" hidden></div>
-<script src="vendor/battle-sim.js?v=146"></script>
-<script src="js/data.js?v=146"></script>
-<script src="js/arenas.js?v=146"></script>
-<script src="js/engine.js?v=146"></script>
-<script src="js/api.js?v=146"></script>
-<script src="js/sets.js?v=146"></script>
-<script src="js/import.js?v=146"></script>
-<script src="js/settings.js?v=146"></script>
-<script src="js/duel-art.js?v=146"></script>
-<script src="js/sky-art.js?v=146"></script>
-<script src="js/scene.js?v=146"></script>
-<script src="js/moves-fx.js?v=146"></script>
-<script src="js/fx.js?v=146"></script>
-<script src="js/sfx.js?v=146"></script>
-<script src="js/tunes.js?v=146"></script>
-<script src="js/sound.js?v=146"></script>
-<script src="js/auction.js?v=146"></script>
-<script src="js/auction-ui.js?v=146"></script>
-<script src="js/radial.js?v=146"></script>
-<script src="js/tips.js?v=146"></script>
-<script src="js/app.js?v=146"></script>
+<script src="vendor/battle-sim.js?v=147"></script>
+<script src="js/data.js?v=147"></script>
+<script src="js/arenas.js?v=147"></script>
+<script src="js/engine.js?v=147"></script>
+<script src="js/api.js?v=147"></script>
+<script src="js/sets.js?v=147"></script>
+<script src="js/import.js?v=147"></script>
+<script src="js/settings.js?v=147"></script>
+<script src="js/duel-art.js?v=147"></script>
+<script src="js/sky-art.js?v=147"></script>
+<script src="js/scene.js?v=147"></script>
+<script src="js/moves-fx.js?v=147"></script>
+<script src="js/fx.js?v=147"></script>
+<script src="js/sfx.js?v=147"></script>
+<script src="js/tunes.js?v=147"></script>
+<script src="js/sound.js?v=147"></script>
+<script src="js/auction.js?v=147"></script>
+<script src="js/auction-ui.js?v=147"></script>
+<script src="js/radial.js?v=147"></script>
+<script src="js/tips.js?v=147"></script>
+<script src="js/app.js?v=147"></script>
 </body>
 </html>
