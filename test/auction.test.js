@@ -31,7 +31,12 @@ const f = o => pool(C, o).map(y => y.name).join(' ');
 assert.equal(f({}), 'charizard charmander rattata-alola mewtwo mew typhlosion-hisui kleavor basculegion-female');
 assert.equal(f({ mega: true, region: ['Kanto'] }), 'charizard charizard-mega-x charmander mewtwo mew'); assert.equal(f({ mega: true, gen: [6] }), 'charizard-mega-x');
 assert.equal(f({ region: ['Hisui'] }), 'typhlosion-hisui kleavor basculegion-female'); assert.equal(f({ region: ['Alola'] }), 'rattata-alola');
-assert.equal(f({ base: true, type: ['Fire'], final: true }), 'charizard'); assert.equal(f({ legend: true }), 'mewtwo mew'); assert.equal(f({ strong: true, gen: [8] }), 'typhlosion-hisui kleavor basculegion-female');
+assert.equal(f({ base: true }), 'charmander'); assert.equal(f({ final: true, type: ['Fire'], gen: [1] }), 'charizard');
+// Solo forme base: il primo stadio di chi si evolve.
+const one = (n, id) => pool([x(n, id, id > 1e4 ? 1 : id, 1, 'Normal')], { base: true }).length;
+for (const [n, id] of [['charmander', 4], ['pichu', 172], ['eevee', 133], ['mime-jr', 439], ['type-null', 772], ['cosmog', 789], ['applin', 840], ['dunsparce', 206]]) assert.equal(one(n, id), 1, n);
+for (const [n, id] of [['charmeleon', 5], ['charizard', 6], ['pikachu', 25], ['pinsir', 127], ['dialga', 483], ['mr-mime', 122], ['corsola', 222], ['farfetchd', 83], ['vulpix-alola', 10103]]) assert.equal(one(n, id), 0, n);
+ assert.equal(f({ legend: true }), 'mewtwo mew'); assert.equal(f({ strong: true, gen: [8] }), 'typhlosion-hisui kleavor basculegion-female');
 // Più valori: ne basta uno per filtro, ma i filtri valgono insieme; elenco vuoto = tutti.
 assert.equal(f({ gen: [1, 7] }), 'charizard charmander rattata-alola mewtwo mew'); assert.equal(f({ region: ['Alola', 'Hisui'], type: ['Dark', 'Bug'] }), 'rattata-alola kleavor'); assert.equal(f({ gen: [], region: [], type: [] }), f({}));
 assert.equal(kinds(pool(C, { mega: true })), 8); const d = draw(pool(C, { mega: true })); assert.equal(new Set(d.map(y => y.num)).size, d.length); assert.equal(d.length, 8);

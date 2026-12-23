@@ -8,10 +8,10 @@ const SCENE = (() => {
   const SHORE = '#cfdde0', out = k => 1 - (1 - k) ** 3;
 
   function init(cv, hero) {
-    const P = 3, g = cv.getContext('2d'); let W, H, hz, mx, L, R, stars, late, seen = true, born = performance.now(), last = -1e9;
+    const P = 3, g = cv.getContext('2d'); let W, H, hz, mx, top = 0, L, R, stars, late, seen = true, born = performance.now(), last = -1e9;
     // Il disegno fisso sta in js/sky-art.js; qui sorge la luna, passano le nuvole e si muove l'acqua.
     function build() {
-      W = cv.width = Math.ceil(hero.clientWidth / P); H = cv.height = Math.ceil(hero.clientHeight / P); hz = Math.round(Math.min(H * .5, 77)); const small = W < 266; R = small ? 15 : 25; mx = Math.round(W * (small ? .85 : .5));
+      W = cv.width = Math.ceil(hero.clientWidth / P); H = cv.height = Math.ceil(hero.clientHeight / P); hz = Math.round(Math.min(H * .5, 77)); const small = W < 266; R = small ? 15 : 25; mx = Math.round(W * (small ? .85 : .5)); top = small ? (parseFloat(getComputedStyle(hero).getPropertyValue('--st')) || 0) / P : 0; // sotto il notch, accanto alla Poké Ball
       const A = SKY_ART.home(W, H, hz, mx, R, Math.max(0, (hero.clientWidth - 1240) / 2 / P)); L = { lamps: A.lamps }; for (const k of ['sky', 'moon', 'far', 'near', 'sea', 'front']) L[k] = bmp(A[k]); for (const k of ['clouds', 'glint', 'fog']) L[k] = A[k].map(bmp);
       stars = Array.from({ length: Math.round(W / 9) }, (_, i) => [(i * 73 + (i * i * 31) % 97) % W, (i * 37) % Math.max(1, hz - 26), i % 5]); draw(performance.now());
     }
@@ -21,7 +21,7 @@ const SCENE = (() => {
       g.drawImage(L.sky, 0, 0); for (const [x, y, p] of stars) { const q = (k + p * 9 + x) % 31; if (calm || q > 3) { px('#eef6ff', x, y + s * .3); if (p === 0) { const c = calm || q > 12 ? '#5f86b4' : '#b8d4ec'; px(c, x - 1, y + s * .3); px(c, x + 1, y + s * .3); px(c, x, y + s * .3 - 1); px(c, x, y + s * .3 + 1); } } }
       // ogni tanto una stella cadente
       const f = t % 11000, n = Math.floor(t / 11000); if (!calm && t > 5000 && f < 700) { const x = W * (.12 + (n * .37) % .7) + f * .09, y = 6 + (n * 7) % 16 + f * .035; for (let i = 0; i < 16; i++) px(i < 3 ? '#ffffff' : i < 8 ? '#a8c8e4' : '#4c74a4', x - i, y - i * .39); }
-      const my = Math.round(hz + R + 6 - (hz - 3 + (W < 266 ? 9 : 0)) * rise + s * .55); g.save(); g.beginPath(); g.rect(0, 0, W, hz + 2); g.clip(); g.drawImage(L.moon, mx - R * 3, my - R * 3); strip(L.clouds[0], 420, 6 + s * .42); strip(L.clouds[1], 260, 34 + s * .36);
+      const my = Math.round(hz + R + 6 - (hz - 3 + (W < 266 ? 9 : 0) - top) * rise + s * .55); g.save(); g.beginPath(); g.rect(0, 0, W, hz + 2); g.clip(); g.drawImage(L.moon, mx - R * 3, my - R * 3); strip(L.clouds[0], 420, 6 + s * .42); strip(L.clouds[1], 260, 34 + s * .36);
       g.drawImage(L.far, 0, Math.round(hz - 60 + s * .28)); g.drawImage(L.near, 0, Math.round(hz - 38 + s * .12)); g.restore(); g.drawImage(L.sea, 0, hz); g.globalAlpha = rise; g.drawImage(L.glint[calm ? 0 : (k >> 1) % 8], 0, hz); g.globalAlpha = 1;
       strip(L.fog[0], 320, hz - 14 + s * .1); strip(L.fog[1], 210, hz - 5 + s * .1); g.drawImage(L.front, 0, 0);
       // le finestre della pagoda si specchiano nell'acqua

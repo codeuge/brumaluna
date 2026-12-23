@@ -17,11 +17,14 @@
   // Fuori dall'estrazione: forme che esistono solo a scontro in corso, costumi e doppioni senza differenze.
   const odd = (x, s) => (s.battleOnly && !isMega(s)) || /-(gmax|eternamax|totem|starter)(-|$)|^(pikachu|eevee|koraidon|miraidon)-/.test(x.name);
 
+  // Primo stadio di una linea evolutiva: si evolve e non deriva da nessuno. Fuori chi non si evolve (Pinsir, Dialga) e le forme regionali o alternative.
+  const first = (x, s) => x.id < 10000 && !s.prevo && s.evos.length > 0;
+
   // o = { gen, region, type, mega, base, legend, strong, final } -> voci del catalogo ammesse. I primi tre sono elenchi: basta che uno dei valori vada bene, vuoto = tutti.
   const any = (L, ok) => !L || !L.length || L.some(ok);
   const pool = (C, o) => C.filter(x => {
     const s = spec(x); if (!s || odd(x, s)) return false; const mega = isMega(s);
-    return (o.mega || !mega) && (!o.base || x.id < 10000) && any(o.gen, v => x.gen === v) && any(o.region, v => region(x) === v) && any(o.type, v => x.types.includes(v)) && (!o.legend || legend(s)) && (!o.strong || s.bst >= 500) && (!o.final || !s.nfe);
+    return (o.mega || !mega) && (!o.base || first(x, s)) && any(o.gen, v => x.gen === v) && any(o.region, v => region(x) === v) && any(o.type, v => x.types.includes(v)) && (!o.legend || legend(s)) && (!o.strong || s.bst >= 500) && (!o.final || !s.nfe);
   });
   const kinds = L => new Set(L.map(x => x.num)).size;
   // Ordine casuale, una sola forma per specie: prima si sorteggia la specie, così chi ha molte forme non esce più spesso.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Brumaluna</title>
 <meta name="description" content="Simulatore amatoriale e non ufficiale di battaglie Pokémon in pixel art, con set di Smogon e regole della nona generazione.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121a38">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="img/icona-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="img/icona-apple.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Brumaluna"><meta property="og:locale" content="it_IT">
@@ -14,7 +14,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://pokeapi.co https://raw.githubusercontent.com https://pkmn.github.io; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="preload" href="fonts/jersey-15-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=147">
+<link rel="stylesheet" href="style.css?v=177">
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -60,6 +60,7 @@
     <label><span>Vittoria</span><output></output><input type="range" min="0" max="100" step="5" data-k="vittoria"></label>
   </fieldset>
 </div></dialog>
+<dialog id="cut" class="pop" aria-labelledby="cut-t"><div class="in"><header><h2 id="cut-t"></h2><output id="cut-n"></output><button class="shut" aria-label="Chiudi">×</button></header><p>Tocca chi vuoi togliere</p><ul></ul><button class="shut done">Fatto</button></div></dialog>
 <dialog id="about" class="pop" aria-labelledby="about-t"><div class="in"><header><h2 id="about-t">Informazioni</h2><button class="shut" aria-label="Chiudi">×</button></header>
   <p>Brumaluna è un simulatore di battaglie Pokémon in pixel art. Scegli due squadre, oppure lascia fare al caso, e guardale combattere al livello 50 con le regole della nona generazione.</p>
   <p class="note">Progetto amatoriale, gratuito e senza pubblicità. <b>Non è un prodotto ufficiale</b>: non è affiliato, sponsorizzato o approvato da Nintendo, Creatures, GAME FREAK o The Pokémon Company.</p>
@@ -101,26 +102,26 @@
   <details id="hist"><summary>Cronaca dello scontro</summary><ol id="log"></ol></details>
 </main>
 <div id="shade"></div><div id="peek" role="tooltip" tabindex="-1" hidden></div>
-<script src="vendor/battle-sim.js?v=147"></script>
-<script src="js/data.js?v=147"></script>
-<script src="js/arenas.js?v=147"></script>
-<script src="js/engine.js?v=147"></script>
-<script src="js/api.js?v=147"></script>
-<script src="js/sets.js?v=147"></script>
-<script src="js/import.js?v=147"></script>
-<script src="js/settings.js?v=147"></script>
-<script src="js/duel-art.js?v=147"></script>
-<script src="js/sky-art.js?v=147"></script>
-<script src="js/scene.js?v=147"></script>
-<script src="js/moves-fx.js?v=147"></script>
-<script src="js/fx.js?v=147"></script>
-<script src="js/sfx.js?v=147"></script>
-<script src="js/tunes.js?v=147"></script>
-<script src="js/sound.js?v=147"></script>
-<script src="js/auction.js?v=147"></script>
-<script src="js/auction-ui.js?v=147"></script>
-<script src="js/radial.js?v=147"></script>
-<script src="js/tips.js?v=147"></script>
-<script src="js/app.js?v=147"></script>
+<script src="vendor/battle-sim.js?v=177"></script>
+<script src="js/data.js?v=177"></script>
+<script src="js/arenas.js?v=177"></script>
+<script src="js/engine.js?v=177"></script>
+<script src="js/api.js?v=177"></script>
+<script src="js/sets.js?v=177"></script>
+<script src="js/import.js?v=177"></script>
+<script src="js/settings.js?v=177"></script>
+<script src="js/duel-art.js?v=177"></script>
+<script src="js/sky-art.js?v=177"></script>
+<script src="js/scene.js?v=177"></script>
+<script src="js/moves-fx.js?v=177"></script>
+<script src="js/fx.js?v=177"></script>
+<script src="js/sfx.js?v=177"></script>
+<script src="js/tunes.js?v=177"></script>
+<script src="js/sound.js?v=177"></script>
+<script src="js/auction.js?v=177"></script>
+<script src="js/auction-ui.js?v=177"></script>
+<script src="js/radial.js?v=177"></script>
+<script src="js/tips.js?v=177"></script>
+<script src="js/app.js?v=177"></script>
 </body>
 </html>

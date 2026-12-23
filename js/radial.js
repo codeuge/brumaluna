@@ -39,13 +39,14 @@ window.RADIAL = ({ test, pause }) => {
   const step = now => { if (S.calm) k = want; else if (now - last > 22) { last = now; k = Math.max(0, Math.min(1, k + (want > k ? .08 : -.1))); } draw(); if (k !== want) requestAnimationFrame(step); else busy = false; };
   const open = v => { want = v ? 1 : 0; nav.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); btn.setAttribute('aria-label', v ? 'Chiudi il menu' : 'Apri il menu'); items.forEach(b => { b.tabIndex = v ? 0 : -1; }); if (!busy) { busy = true; requestAnimationFrame(step); } };
   open(false); draw(); btn.onclick = () => open(!nav.classList.contains('open'));
+  const tiny = () => nav.classList.toggle('tiny', scrollY > 60); addEventListener('scroll', tiny, { passive: true }); tiny();
   addEventListener('pointerdown', e => { if (!nav.contains(e.target)) open(false); });
   nav.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); btn.focus(); } });
 
   // ---------- Finestre ----------
   let resume = null;
   for (const b of items) b.onclick = () => { open(false); resume = pause(); $(b.dataset.pop).showModal(); };
-  for (const d of document.querySelectorAll('dialog.pop')) { d.addEventListener('close', () => { if (resume) resume(); resume = null; wipe(false); btn.focus({ preventScroll: true }); }); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.shut')) d.close(); }); }
+  for (const d of document.querySelectorAll('dialog.pop:not(#cut)')) { d.addEventListener('close', () => { if (resume) resume(); resume = null; wipe(false); btn.focus({ preventScroll: true }); }); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.shut')) d.close(); }); }
 
   const box = $('set');
   const fill = () => {

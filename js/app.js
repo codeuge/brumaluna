@@ -2,6 +2,8 @@
 {
   const { D, DEX, EL, TERA, ICONS, ST, NATURE, NOMI, misses, nome, hex, mix } = DATA, $ = i => document.getElementById(i), NAMES = ['Squadra Kyogre', 'Squadra Groudon'], CLS = ['lag', 'cor'];
   const KEY = 'brumaluna-v4'; let calm = SETTINGS.calm;
+  // Spazio occupato da notch e barre del telefono, in pixel (vedi --st e simili in style.css).
+  const safe = k => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k)) || 0;
   const bmp = p => { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(p.data, p.w, p.h), 0, 0); return c; };
   // Segnaposto per quando l'immagine manca o non è ancora arrivata.
   const none = [92, 128].map(z => { const c = document.createElement('canvas'); c.width = c.height = z; const g = c.getContext('2d'); g.fillStyle = '#14263a33'; g.beginPath(); g.arc(z / 2, z * .62, z * .36, 0, 7); g.fill(); g.fillStyle = '#fffdf5'; g.font = `${z * .6}px 'Jersey 15', monospace`; g.textAlign = 'center'; g.fillText('?', z / 2, z * .78); return c; });
@@ -64,12 +66,14 @@
     g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false; g.drawImage(q, (w - a * k) >> 1, (h - o * k) >> 1, a * k, o * k);
   };
   const X = '<em class="x"></em>';
+  // Sul telefono ogni squadra sta in una riga: caselle piccole, + per aggiungere e − per togliere.
+  const slim = matchMedia('(max-width:760px)'); slim.addEventListener('change', () => teams());
   function teams() {
     // Le squadre si ridisegnano a ogni modifica: chi usa la tastiera deve ritrovarsi dov'era.
     const f = document.activeElement, box = f && f.closest('.team,#dock [data-side]'), at = box && (f.dataset.i ? `[data-i="${f.dataset.i}"]` : f.dataset.a ? `[data-a="${f.dataset.a}"]` : '.who');
     S.T.forEach((t, s) => {
       const e = $('t' + s); e.classList.toggle('on', S.on === s);
-      e.innerHTML = `<div class="top"><h2>${NAMES[s]}</h2><button data-a="rnd">Casuale</button><button data-a="clr" ${t.m.length ? '' : 'disabled'}>Svuota</button></div><div class="slots">` + [0, 1, 2, 3, 4, 5].map(i => { const m = t.m[i]; return m ? `<button class="slot full${owner() === s && S.sel === i ? ' sel' : ''}${was[s].includes(D[m.id].key) ? '' : ' pop'}" style="--i:${i}" data-i="${i}" aria-label="Togli ${D[m.id].n}, posto ${i + 1}">${t.ace === i ? '<i>Tera</i>' : ''}${cv(m.id, t.ace === i, D[m.id].builds[m.b].tera)}<span>${D[m.id].n}</span>${X}</button>` : `<button class="slot" data-i="${i}">Aggiungi</button>`; }).join('') + '</div>'; paint(e); was[s] = t.m.map(m => D[m.id].key);
+      e.innerHTML = `<div class="top"><h2>${NAMES[s]}</h2><button data-a="rnd">Casuale</button><button data-a="clr" ${t.m.length ? '' : 'disabled'}>Svuota</button></div><div class="slots">` + [0, 1, 2, 3, 4, 5].map(i => { const m = t.m[i]; return m ? `<button class="slot full${owner() === s && S.sel === i ? ' sel' : ''}${was[s].includes(D[m.id].key) ? '' : ' pop'}" style="--i:${i}" data-i="${i}" aria-label="${slim.matches ? 'Scheda di' : 'Togli'} ${D[m.id].n}, posto ${i + 1}">${t.ace === i ? '<i>Tera</i>' : ''}${cv(m.id, t.ace === i, D[m.id].builds[m.b].tera)}<span>${D[m.id].n}</span>${X}</button>` : `<button class="slot" data-i="${i}">Aggiungi</button>`; }).join('') + `<button class="pm" data-a="add" aria-label="Aggiungi alla ${team(s)}" ${t.m.length < 6 ? '' : 'disabled'}></button><button class="pm less" data-a="cut" aria-label="Togli dalla ${team(s)}" ${t.m.length ? '' : 'disabled'}></button></div>`; paint(e); if (slim.matches) e.querySelectorAll('canvas').forEach(snug); was[s] = t.m.map(m => D[m.id].key);
       const d = $('dock').querySelector(`[data-side="${s}"]`); d.classList.toggle('on', S.on === s); const name = NAMES[s].split(' ')[1];
       d.innerHTML = `<button class="who" aria-pressed="${S.on === s}" aria-label="Aggiungi alla ${NAMES[s].replace('S', 's')}, ${t.m.length} su 6"><b>${name}</b><span>${t.m.length}/6</span></button><div class="row">` + [0, 1, 2, 3, 4, 5].map(i => { const m = t.m[i]; return m ? `<button data-i="${i}" class="${owner() === s && S.sel === i ? 'sel' : ''}${t.ace === i ? ' ace' : ''}" aria-label="Togli ${D[m.id].n}, posto ${i + 1}">${cv(m.id)}${X}</button>` : '<i></i>'; }).join('') + '</div>'; paint(d); d.querySelectorAll('canvas').forEach(snug);
     });
@@ -162,15 +166,17 @@
     if (!b && B.length > 5) { tell(`${NAMES[to]} piena: trascinalo su chi vuoi scambiare.`); return; }
     S.look = a.id; S.on = to; change(() => { if (b) { A[i] = b; B[j] = a; } else { A.splice(i, 1); B.push(a); } });
   }
-  // Clic su una casella: toglie il Pokémon, o lo sostituisce se si sta scegliendo chi. Col dito mostra la scheda, e toglie solo la x.
+  // Clic su una casella: toglie il Pokémon, o lo sostituisce se si sta scegliendo chi. Col dito, e sul telefono, mostra la scheda.
   function slot(s, i, x) {
     const m = S.T[s].m[i]; if (swap != null && s === S.on && m && !(x && touch)) { put(swap, s, i); return; }
-    if (m && (x || !touch)) { drop(s, i); return; }
+    if (m && (x || !touch && !slim.matches)) { drop(s, i); return; }
     if (swap != null) { swap = null; tell(''); } S.on = s; view = null; if (m) S.look = m.id; draw();
   }
   $('types').innerHTML = Object.keys(EL).map(k => `<button data-t="${k}" style="--t:${EL[k].c}" aria-pressed="false" aria-label="${EL[k].n}" title="${EL[k].n}"><img src="${ICONS}${EL[k].i}.png" alt=""></button>`).join('');
   // Filtrando da metà elenco si torna al suo inizio.
-  const filter = () => { grid(); const y = $('pick').getBoundingClientRect().top + scrollY; if (scrollY > y) scrollTo(0, y); };
+  const shelfTop = document.querySelector('#pick .cat'); // sul telefono la scheda sta sopra il catalogo: si scorre fino al catalogo, non alla scheda
+  const bar = shelfTop.querySelector('.bar'), stuck = () => bar.classList.toggle('stuck', shelfTop.getBoundingClientRect().top < safe('--st')); addEventListener('scroll', stuck, { passive: true });
+  const filter = () => { grid(); const y = shelfTop.getBoundingClientRect().top + scrollY - safe('--st'); if (scrollY > y) scrollTo(0, y); };
   $('q').oninput = filter;
   $('gens').innerHTML = '<span>Gen</span>' + LAST.concat(0).map((_, i) => `<button data-g="${i + 1}" aria-pressed="false" aria-label="Generazione ${i + 1}" title="Generazione ${i + 1}">${i + 1}</button>`).join('');
   $('gens').onclick = e => { const b = e.target.closest('button'); if (!b) return; GEN = GEN === +b.dataset.g ? 0 : +b.dataset.g; for (const x of $('gens').querySelectorAll('button')) x.setAttribute('aria-pressed', +x.dataset.g === GEN); filter(); };
@@ -178,8 +184,21 @@
   [0, 1].forEach(s => ($('t' + s).onclick = e => {
     const b = e.target.closest('button'), a = b && b.dataset.a;
     if (a === 'rnd') { S.on = s; view = null; random(s); } else if (a === 'clr') { S.on = s; change(() => { S.T[s].m = []; }, `${NAMES[s]} svuotata.`); }
-    else { const free = b && !b.classList.contains('full'); slot(s, b ? +b.dataset.i : -1, e.target.closest('.x')); if (free) { $('pick').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); if (matchMedia('(hover:hover)').matches) $('q').focus({ preventScroll: true }); } }
+    else if (a === 'cut') cut(s);
+    else { const free = b && !b.classList.contains('full'); slot(s, b && b.dataset.i ? +b.dataset.i : -1, e.target.closest('.x')); if (free) { shelfTop.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); if (matchMedia('(hover:hover)').matches) $('q').focus({ preventScroll: true }); } }
   }));
+  // Popup per togliere uno o più compagni: ogni tocco ne toglie uno, alla chiusura si può annullare tutto insieme.
+  const CUT = $('cut'); let gone = null;
+  const cuts = () => { const s = gone.s, L = S.T[s].m; CUT.querySelector('ul').innerHTML = L.map((m, i) => `<li><button class="slot full" data-i="${i}" aria-label="Togli ${D[m.id].n}">${S.T[s].ace === i ? '<i>Tera</i>' : ''}${cv(m.id, S.T[s].ace === i, D[m.id].builds[m.b].tera)}<span>${D[m.id].n}</span>${X}</button></li>`).join('') + '<li class="void"></li>'.repeat(6 - L.length); $('cut-n').textContent = L.length + '/6'; paint(CUT); };
+  function cut(s) { if (swap != null) stop(); gone = { s, old: JSON.stringify(S.T), on: S.on, look: S.look, names: [] }; CUT.className = 'pop ' + CLS[s]; $('cut-t').textContent = NAMES[s]; cuts(); CUT.showModal(); }
+  CUT.addEventListener('click', e => {
+    if (e.target === CUT || e.target.closest('.shut')) { CUT.close(); return; } const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, s = gone.s;
+    gone.names.push(D[S.T[s].m[i].id].n); change(() => S.T[s].m.splice(i, 1)); if (!S.T[s].m.length) { CUT.close(); return; } cuts(); CUT.querySelectorAll('[data-i]')[Math.min(i, S.T[s].m.length - 1)].focus({ preventScroll: true });
+  });
+  CUT.addEventListener('close', () => {
+    const { s, old, on, look, names } = gone, b = $('t' + s).querySelector('[data-a=cut]:enabled') || $('t' + s).querySelector('[data-a=add]'); b.focus({ preventScroll: true }); if (!names.length) return;
+    tell(names.length > 1 ? `${names.length} Pokémon tolti dalla ${team(s)}.` : `${names[0]} tolto dalla ${team(s)}.`, false, ['Annulla', () => { S.T = JSON.parse(old); S.on = on; S.look = look; swap = null; draw(); tell(''); }]);
+  });
   // Procura i dati di un Pokémon del catalogo (la prima volta si scaricano), poi lo passa a f.
   function take(n, f) {
     const have = D.findIndex(c => c.key === n), used = S.T.some(t => t.m.some(m => m.id === have)), b = tiles[C.findIndex(x => x.name === n)];
@@ -237,7 +256,7 @@
     }
     await Promise.all(fresh.map(([c, m]) => dress(c, m))); return { ids, r };
   }
-  let hush; const tell = (t, work, act, stay) => { clearTimeout(hush); $('msg').textContent = t; $('msg').className = work ? 'work' : ''; if (t && act) { const b = document.createElement('button'); b.textContent = act[0]; b.onclick = act[1]; $('msg').append(b); } if (t && !work && !stay) hush = setTimeout(() => tell(''), act ? 9000 : 6000); }, offline = r => (r.monsters.some(m => m.offline) ? 'Smogon non risponde: per ora uso le mosse che imparano.' : '');
+  let hush; const tell = (t, work, act, stay) => { clearTimeout(hush); $('msg').textContent = t; $('msg').className = work ? 'work' : ''; if (t && act) { const b = document.createElement('button'); b.textContent = act[0]; b.onclick = act[1]; $('msg').append(b); } if (t && !work && !stay) hush = setTimeout(() => tell(''), act ? 4500 : 6000); }, offline = r => (r.monsters.some(m => m.offline) ? 'Smogon non risponde: per ora uso le mosse che imparano.' : '');
   // Le richieste si eseguono una dopo l'altra, così si può cliccare in fretta.
   let line = Promise.resolve(); const busy = f => { const mine = (line = line.then(f).then(draw).catch(x => { tell(`Non riuscito: ${x.message}.`); draw(); }).then(() => { if (line === mine) document.querySelectorAll('.wait').forEach(e => e.classList.remove('wait')); })); return mine; };
   // Pokémon a caso, tutti diversi e completamente evoluti.
@@ -385,7 +404,7 @@
     const w = P.offsetWidth, h = P.offsetHeight, a = $('q' + s).children[i].getBoundingClientRect(); let x, y;
     if (up) { x = out === !s ? r.right + g : r.left - g - w; y = a.top + a.height / 2 - h / 2; }
     else { const over = r.top - g - 8, under = innerHeight - r.bottom - g - 8, top = s ? under < h && over > under : over >= h || over > under; x = a.left + a.width / 2 - w / 2; y = top ? r.top - g - h : r.bottom + g; }
-    P.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, x)))}px,${Math.round(Math.max(8, Math.min(innerHeight - h - 8, y)))}px)`;
+    P.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, x)))}px,${Math.round(Math.max(8 + safe('--st'), Math.min(innerHeight - h - 8 - safe('--sb'), y)))}px)`;
   }
   { const T = $('ring'), of = e => e.target.closest('.pk'); T.addEventListener('pointerover', e => { const b = of(e); if (e.pointerType === 'mouse') b ? aim(+b.dataset.s, +b.dataset.i) : aim(null); }); T.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') aim(null); });
     T.addEventListener('focusin', e => { const b = of(e); if (b && !fading && b.matches(':focus-visible')) aim(+b.dataset.s, +b.dataset.i); }); T.addEventListener('focusout', () => aim(null)); T.addEventListener('click', e => { const b = of(e); if (b) hold(+b.dataset.s, +b.dataset.i); });

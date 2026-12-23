@@ -83,7 +83,7 @@ header p{text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0
 #types img{width:20px;height:20px;image-rendering:pixelated;transform:scale(1.4)}
 #types.pick button:not([aria-pressed=true]){opacity:.38}#types button[aria-pressed=true]{border-color:var(--ink)}
 @media(hover:hover){#types button:hover{background:var(--t)!important;opacity:1!important;border-color:var(--ink);box-shadow:none!important}}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;padding-top:14px}
+#grid{overflow-anchor:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;padding-top:14px}
 #grid button{height:178px;padding:4px 4px 8px;display:grid;grid-template-rows:98px 1fr 20px;justify-items:center;align-items:center;font-size:20px;line-height:.95;content-visibility:auto;contain-intrinsic-size:auto 178px;opacity:0;position:relative}
 #grid button.seen{opacity:1;animation:rise .32s steps(5) var(--d,0s) backwards}
 #grid button>span{text-align:center;overflow-wrap:anywhere}
@@ -135,7 +135,7 @@ dl{display:grid;grid-template-columns:var(--tag) minmax(0,1fr);gap:3px 9px}dt{co
 @media(hover:hover){#dock .who:hover{background:var(--c)}#dock .row button:hover{background:var(--moon)}#dock .row button:hover canvas{animation:hop .5s steps(4) infinite}}
 #sim2{font:400 34px/1 var(--big);background:var(--gold);box-shadow:inset 0 -5px 0 var(--gold2)}#sim2:disabled{background:#93a9b8;box-shadow:inset 0 -5px 0 #6c8496;color:#26344f}
 #top{display:grid;place-items:center}#top i{width:21px;height:15px;background:linear-gradient(var(--ink) 0 0) 50% 0/3px 3px,linear-gradient(var(--ink) 0 0) 50% 3px/9px 3px,linear-gradient(var(--ink) 0 0) 50% 6px/15px 3px,linear-gradient(var(--ink) 0 0) 50% 9px/21px 6px;background-repeat:no-repeat}
-#msg{position:fixed;z-index:9;left:50%;bottom:24px;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;padding:9px 18px 12px;transform:translate(-50%,0);animation:toast .25s steps(4);transition:bottom .3s steps(6)}
+#msg{position:fixed;z-index:9;left:50%;bottom:24px;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);line-height:1.15;background:var(--ink);color:#fff;padding:9px 18px 12px;transform:translate(-50%,0);animation:toast .25s steps(4);transition:bottom .3s steps(6)}
 #msg:empty{display:none}#menu:has(#dock.up)~#msg{bottom:100px}
 #msg:has(button){display:flex;align-items:center}#msg.work::before{content:"";display:inline-block;width:14px;height:14px;margin-right:12px;background:var(--gold);animation:orbit .8s steps(1) infinite}
 
@@ -205,7 +205,7 @@ dl{display:grid;grid-template-columns:var(--tag) minmax(0,1fr);gap:3px 9px}dt{co
 @keyframes toast{from{transform:translate(-50%,24px);opacity:0}}
 @keyframes orbit{0%{box-shadow:6px 0 0 #6c8496;clip-path:inset(0 7px 7px 0)}25%{clip-path:inset(0 0 7px 7px)}50%{clip-path:inset(7px 0 0 7px)}75%{clip-path:inset(7px 7px 0 0)}}
 @media(max-width:1100px){header p{max-width:13em;line-height:1}#pick{grid-template-columns:minmax(0,1fr) 320px;gap:18px}.mv li{grid-template-columns:var(--tag) minmax(0,1fr) 70px}.mv small{grid-template-columns:26px 40px}.mv small span:first-child{display:none}#vs{grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:12px}#sim{font-size:34px}.team .top{flex-wrap:wrap}.team h2{flex:1 0 100%}}
-@media(max-width:760px){#hero{padding-top:20px}header{min-height:110px;padding-bottom:18px}#vs{grid-template-columns:minmax(0,1fr)}.go{order:3}.team h2{flex:1;font-size:clamp(26px,7.2vw,36px)}.team .top{flex-wrap:nowrap}.team .top button{padding-inline:8px}#pick{grid-template-columns:minmax(0,1fr)}#info{order:-1;position:static}.bar h2{font-size:42px}#types button{height:34px}#grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#arena{display:none}#dock{grid-template-columns:1fr 110px 1fr 44px;gap:8px;padding-inline:12px;height:72px}#dock .row{display:none}#dock .who{flex:1}#dock .who b{font-size:23px}.pair{background-size:auto}}
+@media(max-width:760px){#hero{padding-top:20px}header{min-height:110px;padding-bottom:18px}#vs{grid-template-columns:minmax(0,1fr)}.go{order:-1}.team h2{flex:1;font-size:clamp(20px,6.2vw,36px);white-space:nowrap}.team .top{flex-wrap:nowrap}.team .top button{padding-inline:8px}#pick{grid-template-columns:minmax(0,1fr)}#info{order:-1;position:static}.bar h2{font-size:42px}#types button{height:34px}#grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#arena{display:none}#dock{grid-template-columns:1fr 110px 1fr 44px;gap:8px;padding-inline:12px;height:72px}#dock .row{display:none}#dock .who{flex:1}#dock .who b{font-size:23px}.pair{background-size:auto}}
 @media(min-width:761px) and (max-width:1160px){#dock{grid-template-columns:minmax(0,1fr) 130px minmax(0,1fr) 44px;gap:14px}#dock .who{display:none}#dock .row{flex:1}#dock .on .row{box-shadow:0 -6px 0 -3px var(--gold)}}
 /* Comporre le squadre: x per togliere, + per aggiungere, segni di appartenenza, trascinamento */
 .x,#grid em{position:absolute;z-index:2;top:0;right:0;width:26px;height:26px;background:var(--ink);opacity:0}
@@ -220,7 +220,7 @@ dl{display:grid;grid-template-columns:var(--tag) minmax(0,1fr);gap:3px 9px}dt{co
 .drag,.drag *{cursor:var(--c-pugno)!important;user-select:none}
 .team.over,#dock [data-side].over{outline:var(--p) dashed var(--gold);outline-offset:-6px}.slot.over,#dock .row .over{background:var(--gold)!important;box-shadow:none!important}
 .swap .team.on .slot.full,.swap #dock .on .row button{animation:pickme .7s steps(2) infinite}@keyframes pickme{50%{background:var(--gold)}}
-#msg button{min-height:0;height:34px;margin:-4px -8px -4px 16px;padding:0 12px 3px;color:var(--ink);background:var(--gold);border:0;box-shadow:inset 0 -3px 0 var(--gold2)}
+#msg button{flex:none;min-height:0;height:38px;margin:0 -6px -2px 16px;padding:0 12px 3px;color:var(--ink);background:var(--gold);border:0;box-shadow:inset 0 -3px 0 var(--gold2)}
 /* Lugia: attraversa il cielo verso sinistra, poi torna indietro più lontano */
 #lugia{position:absolute;z-index:-1;left:0;top:14px;width:230px;height:auto;image-rendering:pixelated;pointer-events:none;filter:brightness(.8) saturate(1.15);animation:fly 44s linear 1.2s infinite both,glide 3.4s ease-in-out infinite}
 @keyframes fly{0%{translate:100vw 26px;scale:1}40%{translate:-240px 0;scale:1}40.01%,52%{translate:-240px -34px;scale:-.67 .67}92%,99.99%{translate:100vw -14px;scale:-.67 .67}100%{translate:100vw 26px;scale:1}}
@@ -321,8 +321,10 @@ html:has(.pop[open]){overflow:hidden;scrollbar-gutter:stable}
 .pop input[type=range]:disabled{cursor:var(--c-no)}
 .pop fieldset{margin:0;min-width:0;border:0;border-top:var(--p) dashed var(--line);padding:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}.pop fieldset [role=switch]{grid-column:1/-1}.pop [role=switch]:disabled{opacity:.5;cursor:var(--c-no)}
 @media(max-width:1420px){#hero>header{padding-right:92px}#asta .bar2{padding-right:92px}}
-/* Dove non c'è margine libero la Poké Ball scorre via con la pagina, invece di coprirla. */
-@media(max-width:1460px){#dex{position:absolute}}
+/* La Poké Ball segue lo scorrimento rimpicciolita nell'angolo, per coprire il meno possibile */
+#ball{transform-origin:100% 0;transition:scale .2s steps(4),translate .2s steps(4)}
+#dex.tiny:not(.open) #ball{scale:.78;translate:15px -15px}
+@media(min-width:1420px){#dex.tiny:not(.open) #ball{translate:-9px 9px}}/* con i margini larghi sta più staccata dall'angolo */
 @media(max-width:1260px){#fight{padding-top:100px}}
 @media(max-width:760px){.pop .in{padding:0 16px 18px}.pop h2{font-size:38px}}
 .pop .note{padding:10px 14px 12px;background:var(--moon);box-shadow:inset 4px 0 0 var(--gold2)}
@@ -330,3 +332,44 @@ html:has(.pop[open]){overflow:hidden;scrollbar-gutter:stable}
 .pop details>:not(summary){margin:10px 14px}.pop details>ul{padding-left:20px}.pop li+li{margin-top:6px}
 #wipe.sure{background:var(--cor);color:#fff}
 @media(hover:hover){.pop summary:hover{background:var(--moon)}}
+/* Telefoni stretti: il nome della squadra va sopra i suoi pulsanti e la barra in basso si stringe */
+@media(max-width:380px){.team .top{flex-wrap:wrap}.team h2{flex:1 0 100%;font-size:28px}.team .top button{flex:1}#dock{grid-template-columns:1fr 84px 1fr 40px;gap:6px;padding-inline:8px}#dock .who{padding-inline:6px}#dock .who b{font-size:20px}#sim2{font-size:26px;padding-inline:4px}}
+/* Squadre sul telefono: una riga con le sei caselle, + e − */
+.pm{display:none}
+@media(max-width:760px){#vs{gap:12px}#vs .slots{grid-template-columns:repeat(6,minmax(0,1fr)) 42px 42px;gap:4px;align-items:center}
+#vs .slot{height:auto;min-height:0;aspect-ratio:1/1.12;padding:0;border-width:2px;font-size:0;clip-path:none;place-content:center}#vs .slot:not(.full)::before{width:6px;height:6px;margin:0;background:currentColor;opacity:.35}
+#vs .slot.full{background:linear-gradient(#f3f7f4 45%,#d3e0e4)!important}#vs .slot.full.sel{background:linear-gradient(#fff3c4 45%,var(--gold))!important}#vs .slot canvas{width:100%;height:auto;margin:0}#vs .slot :is(span,.x){display:none}#vs .slot i{font-size:0;padding:0;width:9px;height:9px;background:var(--gold);border:2px solid var(--ink);border-width:0 2px 2px 0}
+.pm{display:grid;place-items:center;height:46px;min-height:0;padding:0 0 3px;margin-left:2px;color:var(--ink)}.pm::before{content:"";width:18px;height:18px;background:linear-gradient(currentColor 0 0) center/100% 6px no-repeat,linear-gradient(currentColor 0 0) center/6px 100% no-repeat}.pm.less::before{background:linear-gradient(currentColor 0 0) center/100% 6px no-repeat}.pm:disabled{opacity:.45}}
+/* Popup per togliere dalla squadra */
+#cut{width:calc(100% - 16px);max-width:none}/* i pulsanti dietro stanno a 16px dal bordo: il popup arriva a metà di quello spazio */#cut .in{padding:0;background:var(--mist)}#cut .in>*{margin:0}
+#cut header{gap:10px;padding:12px 14px 14px;background:var(--c);border-bottom:var(--p) solid var(--ink);box-shadow:inset 0 -5px 0 var(--c2);color:#fff}#cut h2{flex:1;font-size:clamp(20px,calc(11vw - 15px),34px);white-space:nowrap;text-shadow:var(--p) var(--p) 0 var(--ink)}
+#cut output{padding:3px 10px 6px;background:var(--ink);color:var(--moon);font:400 26px/1 var(--big);clip-path:var(--notch)}#cut header .shut{color:var(--ink)}
+#cut p{padding:12px 14px 10px;text-align:center;color:#34465f}
+#cut ul{list-style:none;padding:0 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cut li{margin:0;height:122px}#cut .void{background:#a9bdc4 linear-gradient(#7d95a0 0 0) center/10px 10px no-repeat;box-shadow:inset 0 0 0 var(--p) #93aab3;clip-path:var(--notch);opacity:.55}
+#cut .done{display:grid;place-items:center;width:calc(100% - 28px);height:52px;margin:14px;padding:0 0 5px;font:400 30px/1 var(--big);background:var(--gold);box-shadow:inset 0 -5px 0 var(--gold2)}
+#cut .slot{grid-template-columns:100%;justify-items:center}#cut .slot canvas{max-width:100%;object-fit:contain}#cut .slot:active{translate:0 2px}@media(hover:hover){#cut .done:hover{background:var(--moon)}}
+#cut::backdrop{background:#0b102680;animation:appearc .25s ease}
+#cut .slot .x{inset:0 0 auto auto;width:28px;height:28px;opacity:1;background:var(--cor);border:solid var(--ink);border-width:0 0 var(--p) var(--p);box-sizing:border-box}#cut .slot .x::before{inset:0;background-size:14px 14px}
+@media(max-width:380px){#vs .slots{grid-template-columns:repeat(6,minmax(0,1fr)) 36px 36px;gap:3px}}
+/* Regole dell'asta: sul telefono si aprono con un tocco */
+.law summary{display:none}
+@media(max-width:760px){.bar2 h1{min-height:64px;align-content:center}.law{border:var(--p) solid var(--ink);background:#fff}.law summary{display:flex;justify-content:space-between;align-items:center;list-style:none;padding:7px 14px 10px;font:400 28px/1 var(--big);background:var(--haze);cursor:var(--c-mano)}.law summary::-webkit-details-marker{display:none}
+.law summary::after{content:"";width:16px;height:16px;background:linear-gradient(var(--ink) 0 0) center/100% 4px no-repeat,linear-gradient(var(--ink) 0 0) center/4px 100% no-repeat}.law[open] summary{background:var(--moon);border-bottom:var(--p) solid var(--ink)}.law[open] summary::after{background:linear-gradient(var(--ink) 0 0) center/100% 4px no-repeat}.law .rules{padding:12px 14px 14px;gap:8px}.law summary:focus-visible{outline:3px solid var(--lag);outline-offset:3px}}
+@media(max-width:760px){#asta .bar2{padding-right:0}.bar2 h1{min-height:72px;padding-right:92px;text-align:left}}/* la Poké Ball sta accanto al titolo, i pulsanti sotto usano tutta la riga */
+@media(max-width:380px){.bar2 h1{font-size:32px;white-space:nowrap}}
+@media(max-width:380px){#gens button{display:grid;place-items:center;padding:0 0 3px;font-size:16px;line-height:1}}
+@media(max-width:760px){.bar{padding-top:20px}#types{margin-top:8px}}/* l'intestazione agganciata in alto lascia alla Poké Ball la riga del titolo */
+/* Notch, Dynamic Island, angoli tondi e barra in basso: il telefono dice quanto spazio occupano (0 dove non ci sono) e niente di utile ci finisce sotto. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--side:max(16px,calc((100vw - 1240px)/2));--pl:max(var(--side),calc(var(--sl) + 8px));--pr:max(var(--side),calc(var(--sr) + 8px))}
+#hero,#pick,#asta,#dock{padding-left:var(--pl);padding-right:var(--pr)}
+#hero{padding-top:calc(26px + var(--st))}#asta{padding-top:calc(18px + var(--st));padding-bottom:calc(18px + var(--sb))}#pick{padding-bottom:calc(120px + var(--sb))}#pick .cat{scroll-margin-top:var(--st)}
+#fight{padding:calc(20px + var(--st)) max(16px,calc(var(--sr) + 8px)) calc(40px + var(--sb)) max(16px,calc(var(--sl) + 8px))}
+#dock{height:calc(84px + var(--sb));padding-bottom:var(--sb)}#msg{bottom:calc(24px + var(--sb))}#menu:has(#dock.up)~#msg{bottom:calc(100px + var(--sb))}
+#dex{top:calc(12px + var(--st));right:calc(12px + var(--sr))}
+.bar{top:var(--st)}.bar.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--st);background:var(--mist)}/* sotto il notch non si vedono passare le caselle */
+.pop,#set{inset:var(--st) var(--sr) var(--sb) var(--sl);max-height:min(720px,calc(100dvh - 24px - var(--st) - var(--sb)))}#set{max-height:min(940px,calc(100dvh - 24px - var(--st) - var(--sb)))}#cut{width:calc(100% - 16px - var(--sl) - var(--sr))}
+#peek{max-height:calc(100vh - 16px - var(--st) - var(--sb))}
+@media(max-width:1260px){#fight{padding-top:calc(100px + var(--st))}}
+@media(max-width:760px){#hero{padding-top:calc(20px + var(--st))}#dock{height:calc(72px + var(--sb));padding-left:max(12px,var(--sl));padding-right:max(12px,var(--sr))}}
+@media(max-width:380px){#dock{padding-left:max(8px,var(--sl));padding-right:max(8px,var(--sr))}}
+@media(max-height:500px){.bar{position:relative;top:0}}/* telefono in orizzontale: agganciata in alto lascerebbe vedere mezza riga di caselle */

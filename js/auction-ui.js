@@ -4,8 +4,10 @@ window.AUCTION_UI = ({ D, EL, ICONS, cv, paint, sheet, fit, catalog, fetch, figh
   const ALL = { gen: [1, 2, 3, 4, 5, 6, 7, 8, 9], region: REGIONS.map(r => r[0]), type: Object.keys(EL) };
   let o = { gen: [], region: [], type: [], mega: false, tera: false, base: false, legend: false, strong: false, final: false }, g = null, bid = 1, ace = [-1, -1], load = null, oops = '', fresh = true;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in o) if (ALL[k]) o[k] = ALL[k].filter(v => [].concat(s[k]).includes(v)); else if (typeof s[k] === 'boolean') o[k] = s[k]; } catch (e) { /* memoria assente */ }
+  // Con «Solo forme base» mega e ultime evoluzioni non possono uscire: si spengono.
+  const NOT = ['mega', 'final'], tidy = () => { if (o.base) NOT.forEach(k => (o[k] = false)); }; tidy();
   const cr = n => `${n} ${n === 1 ? 'credito' : 'crediti'}`, coin = '<i class="coin"></i>';
-  const FLAGS = [['mega', 'Megaevoluzioni', 'Possono uscire anche mega e forme primordiali'], ['tera', 'Teracristallizzazione', 'A fine asta ogni giocatore sceglie chi la usa'], ['base', 'Solo forme base', 'Niente mega, forme regionali o alternative'], ['legend', 'Solo leggendari', 'Leggendari e misteriosi'], ['strong', 'Solo BST 500+', 'Statistiche base da 500 in su'], ['final', 'Solo ultime evoluzioni', 'Chi non può più evolversi']];
+  const FLAGS = [['mega', 'Megaevoluzioni', 'Possono uscire anche mega e forme primordiali'], ['tera', 'Teracristallizzazione', 'A fine asta ogni giocatore sceglie chi la usa'], ['base', 'Solo forme base', 'Solo il primo stadio di chi si evolve'], ['legend', 'Solo leggendari', 'Leggendari e misteriosi'], ['strong', 'Solo BST 500+', 'Statistiche base da 500 in su'], ['final', 'Solo ultime evoluzioni', 'Chi non può più evolversi']];
 
   // Clic: aggiunge o toglie. Doppio clic: prende dal primo fino a quello cliccato; se era già così, svuota. I pulsanti si ridisegnano a ogni clic, quindi il doppio clic si riconosce qui.
   let tap = null;
@@ -17,14 +19,17 @@ window.AUCTION_UI = ({ D, EL, ICONS, cv, paint, sheet, fit, catalog, fetch, figh
   function setup() {
     const L = pool(catalog(), o), n = kinds(L), ok = n >= LOTS, chip = (k, v, t, on, more = '') => `<button data-k="${k}" data-v="${v}" aria-pressed="${on}" ${more}>${t}</button>`;
     return `<section class="card setup"><div class="cap"><h2>Asta al buio</h2><button data-a="leave">Torna al menu</button></div>
-      <ul class="rules"><li>${LOTS} Pokémon a sorpresa, ${CREDITS} crediti a testa: alla fine ognuno ne ha ${EACH}.</li><li>A turno si fa la prima offerta. <b>+3</b> vuol dire «pago 3 e lo prendo io», <b>−3</b> «lo prendi tu e ti do 3 crediti».</li><li>L’altro rilancia nello stesso verso o passa. Paga solo chi ha fatto l’ultima offerta: con <b>−</b> i crediti vanno all’avversario.</li><li>Se passate entrambi, va gratis a chi ha meno Pokémon (a parità, a chi doveva iniziare).</li></ul>
+      <details class="law" ${rules || !slim.matches ? 'open' : ''}><summary>Regole</summary><ul class="rules"><li>${LOTS} Pokémon a sorpresa, ${CREDITS} crediti a testa: alla fine ognuno ne ha ${EACH}.</li><li>A turno si fa la prima offerta. <b>+3</b> vuol dire «pago 3 e lo prendo io», <b>−3</b> «lo prendi tu e ti do 3 crediti».</li><li>L’altro rilancia nello stesso verso o passa. Paga solo chi ha fatto l’ultima offerta: con <b>−</b> i crediti vanno all’avversario.</li><li>Se passate entrambi, va gratis a chi ha meno Pokémon (a parità, a chi doveva iniziare).</li></ul></details>
       <p class="how">Puoi sceglierne più di uno. Doppio clic: prendi o togli anche tutti quelli prima. Nessuna scelta: tutti.</p>
       <div class="opt"><h3>Generazione</h3><div class="chips sq">${Array.from({ length: 9 }, (_, i) => chip('gen', i + 1, i + 1, o.gen.includes(i + 1), `aria-label="Generazione ${i + 1}"`)).join('')}</div></div>
       <div class="opt"><h3>Regione</h3><div class="chips">${REGIONS.map(([r]) => chip('region', r, r, o.region.includes(r))).join('')}</div></div>
       <div class="opt"><h3>Tipo</h3><div class="chips ty${o.type.length ? ' some' : ''}">${Object.keys(EL).map(k => chip('type', k, `<img src="${ICONS}${EL[k].i}.png" alt="">`, o.type.includes(k), `style="--t:${EL[k].c}" aria-label="${EL[k].n}" title="${EL[k].n}"`)).join('')}</div></div>
-      <div class="flags">${FLAGS.map(([k, t, d]) => `<button role="switch" data-flag="${k}" aria-checked="${o[k]}" ${k === 'mega' && o.base ? 'disabled' : ''}><i></i><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+      <div class="flags">${FLAGS.map(([k, t, d]) => `<button role="switch" data-flag="${k}" aria-checked="${o[k]}" ${o.base && NOT.includes(k) ? 'disabled' : ''}><i></i><b>${t}</b><small>${d}</small></button>`).join('')}</div>
       <div class="go2"><p role="status">${load ? `Preparo i Pokémon, senza sbirciare… ${load.n} di ${LOTS}` : oops || (!catalog().length ? 'Aspetto l’elenco dei Pokémon…' : ok ? `${n} Pokémon possibili` : `Solo ${n} Pokémon possibili: ne servono almeno ${LOTS}. Togli qualche filtro.`)}</p><button class="add" data-a="begin" ${ok && !load ? '' : 'disabled'}>${load ? 'Un attimo…' : 'Inizia l’asta'}</button></div></section>`;
   }
+  // Sul telefono le regole si aprono con un tocco; altrove si vedono sempre. La schermata si ridisegna a ogni scelta: si ricorda se erano aperte.
+  const slim = matchMedia('(max-width:760px)'); let rules = false; slim.addEventListener('change', () => { if (!g && root.querySelector('.law')) render(); });
+  root.addEventListener('toggle', e => { if (e.target.matches('.law') && slim.matches) rules = e.target.open; }, true);
   // Colonna di un giocatore: crediti e squadra.
   function side(s) {
     const end = g.phase === 'end', turn = g.phase === 'bid' && g.who === s, new_ = g.phase === 'sold' && g.sold.to === s;
@@ -65,7 +70,7 @@ window.AUCTION_UI = ({ D, EL, ICONS, cv, paint, sheet, fit, catalog, fetch, figh
   root.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.a;
     if (b.dataset.k) choose(b.dataset.k, b.dataset.k === 'gen' ? +b.dataset.v : b.dataset.v);
-    else if (b.dataset.flag) { const k = b.dataset.flag; o[k] = !o[k]; if (o.base) o.mega = false; }
+    else if (b.dataset.flag) { const k = b.dataset.flag; o[k] = !o[k]; tidy(); }
     else if (b.dataset.i) { const s = +b.dataset.s, i = +b.dataset.i; ace[s] = ace[s] === i ? -1 : i; }
     else if (a === 'begin') { begin(); return; } else if (a === 'leave') { leave(); return; } else if (a === 'fight') { fight(teams(), WHO); return; } else if (a === 'keep') { keep(teams()); return; }
     else if (a === 'less') bid--; else if (a === 'more') bid++;
