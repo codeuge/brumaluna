@@ -22,4 +22,11 @@ for (const bad of [null, {}, { ...pika, stats: [] }, { ...pika, types: [] }, { .
   const mem = {}; globalThis.localStorage = { getItem: k => mem[k] || null, setItem: (k, v) => (mem[k] = v) }; const at = x => ({ name: x[0], url: `${B}pokemon/${x[1]}/` }), P = { a: ['charizard', 6], b: ['pikachu', 25], c: ['charizard-mega-x', 10034] };
   pages['pokemon?limit=5000'] = { results: [P.a, P.b, P.c].map(at) }; for (let i = 1; i < 19; i++) pages[`type/${i}/`] = { pokemon: [] }; const has = (i, slot, x) => pages[`type/${i}/`].pokemon.push({ slot, pokemon: at(x) }); has(3, 2, P.a); has(10, 1, P.a); has(10, 1, P.c); has(16, 2, P.c); has(13, 1, P.b);
   const L = await API.catalog(); assert.deepEqual(L.map(x => [x.name, x.num, x.types]), [['charizard', 6, ['Fire', 'Flying']], ['charizard-mega-x', 6, ['Fire', 'Dragon']], ['pikachu', 25, ['Electric']]]); const k = hits[B + 'type/1/']; assert.deepEqual(await API.catalog(), L); assert.equal(hits[B + 'type/1/'], k); console.log('ok');
+  // Dati salvati manomessi o rovinati: non arrivano alla pagina e l'elenco si riscarica.
+  const E = L[0], X = '"><img src=x>'; assert(API.sane({ t: 1, L })); for (const x of [null, {}, { ...E, num: X }, { ...E, id: [1] }, { ...E, id: X }, { ...E, name: ['a'] }, { ...E, name: X }, { ...E, types: undefined }, { ...E, types: [] }, { ...E, types: ['constructor'] }]) {
+    assert(!API.sane({ t: 1, L: [E, x] })); mem['brumaluna-elenco'] = JSON.stringify({ t: Date.now(), L: [x] }); assert.deepEqual(await API.catalog(), L);
+  }
+  const h = toCreature({ ...p, sets: [{ ...p.sets[0], nature: '<a>damant', ability: '"light<b>ningrod'.replace('<b>', ''), item: 'light"ball' }] }, 0).builds[0]; assert.deepEqual([h.nature, h.ability, h.item], ['adamant', 'lightningrod', 'lightball']);
+  // Una risposta che non è JSON non finisce nel messaggio d'errore.
+  const was = fetch; globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => JSON.parse('<img src=x>') }); await assert.rejects(API.get('pokemon/1/'), e => !/[<>]/.test(e.message)); globalThis.fetch = was;
 })().catch(e => { console.log('ERR', String(e.stack).slice(0, 900)); process.exit(1); });

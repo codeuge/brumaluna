@@ -36,7 +36,7 @@
       need(obj(s) && list(s.moves).length && s.moves.length < 5 && s.moves.every(k => ok('moves', k)) && (!s.item || ok('items', s.item)) && ok('abilities', s.ability) && ok('natures', s.nature) && obj(s.evs) && Object.entries(s.evs).every(([k, v]) => KEYS.includes(k) && v >= 0 && v <= 252) && (!s.tera || has(TERA, s.tera)), 'dati non validi');
       // Chi si trasforma in battaglia parte con lo strumento e l'abilità della forma iniziale.
       const o = from ? morphing(s, from) : s;
-      return { n: API.clean(s.name, 60) || 'Set', moves: [...o.moves], item: o.item || '', ability: o.ability, nature: s.nature, evs: s.evs, tera: s.tera || m.types[0] };
+      return { n: API.clean(s.name, 60) || 'Set', moves: o.moves.map(toID), item: toID(o.item), ability: toID(o.ability), nature: toID(s.nature), evs: s.evs, tera: s.tera || m.types[0] };
     });
     return { id, key: String(m.key), n, species: sd.name, els: [...m.types], st, d: API.clean(m.description, 300), builds, ...(from ? { from: { ...from, after: toID(sd.abilities[0]) } } : {}) };
   }

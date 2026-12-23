@@ -266,7 +266,7 @@
   }
   async function stock() {
     $('grid').innerHTML = '<div class="prog"><span>Carico i Pokémon</span><div><i style="width:0"></i></div></div>' + Array.from({ length: 18 }, (_, i) => `<div class="skel" style="--i:${i}"></div>`).join('');
-    try { shelf(await API.catalog(k => { const b = $('grid').querySelector('.prog i'); if (b) b.style.width = k * 100 + '%'; })); grid(); if (!$('asta').hidden && auction.idle()) auction.render(); } catch (x) { $('count').textContent = ''; $('grid').innerHTML = `<p>Non riesco a caricare i Pokémon: ${x.message}. <button id="retry">Riprova</button></p>`; $('retry').onclick = e => { e.stopPropagation(); stock(); }; }
+    try { shelf(await API.catalog(k => { const b = $('grid').querySelector('.prog i'); if (b) b.style.width = k * 100 + '%'; })); grid(); if (!$('asta').hidden && auction.idle()) auction.render(); } catch (x) { $('count').textContent = ''; $('grid').innerHTML = '<p><span></span> <button id="retry">Riprova</button></p>'; $('grid').querySelector('span').textContent = `Non riesco a caricare i Pokémon: ${x.message}.`; $('retry').onclick = e => { e.stopPropagation(); stock(); }; }
   }
 
   // ---------- Suoni ----------

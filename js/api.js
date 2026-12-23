@@ -9,7 +9,7 @@
     await turn();
     try {
       let r; try { r = await fetch(path.startsWith('http') ? path : BASE + path, { signal: AbortSignal.timeout(15000), credentials: 'omit' }); } catch (e) { throw new Error('PokéAPI non risponde, controlla la connessione'); }
-      if (!r.ok) throw Object.assign(new Error(r.status === 404 ? 'Pokémon non trovato' : `PokéAPI ha risposto con errore ${r.status}`), { status: r.status }); return await r.json();
+      if (!r.ok) throw Object.assign(new Error(r.status === 404 ? 'Pokémon non trovato' : `PokéAPI ha risposto con errore ${r.status}`), { status: r.status }); try { return await r.json(); } catch (e) { throw new Error('PokéAPI ha dato una risposta non valida'); }
     } finally { free(); }
   }
   const clean = (v, max) => String(v || '').replace(/\u00ad/g, '').replace(/[<>"`&]/g, '').replace(/'/g, '’').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -32,9 +32,12 @@
   const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/', DAY = 864e5, SAVED = 'brumaluna-elenco';
   const specie = name => { const w = name.split('-'); for (let n = w.length; n; n--) { const s = DEX.species.get(w.slice(0, n).join('')); if (s.exists && s.num > 0) return s.num; } return 0; };
   const idOf = u => +(/\/(\d+)\/$/.exec(u) || [])[1];
+  // L'elenco salvato si usa solo se ogni voce ha la forma giusta: finisce nella pagina, e uno rovinato bloccherebbe il sito.
+  const whole = v => Number.isInteger(v) && v >= 0;
+  const sane = o => !!o && whole(o.t) && Array.isArray(o.L) && o.L.length > 0 && o.L.every(x => x && typeof x.name === 'string' && /^[a-z0-9-]+$/.test(x.name) && whole(x.id) && x.id > 0 && whole(x.num) && Array.isArray(x.types) && x.types.length > 0 && x.types.every(t => typeof t === 'string' && Object.prototype.hasOwnProperty.call(EL, t)));
   async function catalog(step = () => {}) {
     let old = null; try { old = JSON.parse(localStorage.getItem(SAVED)); } catch (e) { /* memoria assente */ }
-    if (old && Array.isArray(old.L) && old.L.length && old.L.every(x => /^[a-z0-9-]+$/.test(x.name) && x.id > 0 && x.types.every(t => EL[t]))) { if (Date.now() - old.t < DAY) return old.L; } else old = null;
+    if (sane(old)) { if (Date.now() - old.t < DAY) return old.L; } else old = null;
     try {
       let n = 0; const part = u => get(u).then(j => { step(++n / 19); return j; }), [all, ...types] = await Promise.all([part('pokemon?limit=5000'), ...Object.values(EL).map(t => part(`type/${t.i}/`))]), T = {};
       Object.keys(EL).forEach((k, i) => types[i].pokemon.forEach(p => (T[p.pokemon.name] = T[p.pokemon.name] || []).push([p.slot, k])));
@@ -43,5 +46,5 @@
     } catch (e) { if (old) return old.L; throw e; }
   }
   const title = name => name.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  G.API = { BASE, SPRITES, DAY, slug, title, get, clean, italian, names, text, catalog };
+  G.API = { BASE, SPRITES, DAY, slug, title, get, clean, italian, names, text, catalog, sane };
 })(typeof window === 'undefined' ? globalThis : window);
