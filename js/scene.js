@@ -16,7 +16,7 @@ const SCENE = (() => {
       stars = Array.from({ length: Math.round(W / 9) }, (_, i) => [(i * 73 + (i * i * 31) % 97) % W, (i * 37) % Math.max(1, hz - 26), i % 5]); draw(performance.now());
     }
     function draw(now) {
-      const t = calm ? 9e3 : now - born, s = calm ? 0 : Math.min(scrollY, 700) / P, rise = out(Math.min(1, Math.max(0, t - 250) / 1500)), k = Math.floor(t / 125), px = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.floor(x), Math.floor(y), w, h); };
+      const t = calm ? 9e3 : Math.max(0, now - born), s = calm ? 0 : Math.min(scrollY, 700) / P, rise = out(Math.min(1, Math.max(0, t - 250) / 1500)), k = Math.floor(t / 125), px = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.floor(x), Math.floor(y), w, h); };
       const strip = (im, v, y) => { const o = Math.floor(t / v) % im.width; for (let x = -o; x < W; x += im.width) g.drawImage(im, x, y | 0); };
       g.drawImage(L.sky, 0, 0); for (const [x, y, p] of stars) { const q = (k + p * 9 + x) % 31; if (calm || q > 3) { px('#eef6ff', x, y + s * .3); if (p === 0) { const c = calm || q > 12 ? '#5f86b4' : '#b8d4ec'; px(c, x - 1, y + s * .3); px(c, x + 1, y + s * .3); px(c, x, y + s * .3 - 1); px(c, x, y + s * .3 + 1); } } }
       // ogni tanto una stella cadente
