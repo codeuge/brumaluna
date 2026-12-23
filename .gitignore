@@ -1,0 +1,7 @@
+# I brani restano sul computer: sono protetti da copyright.
+musica/*.mp3
+musica/*.ogg
+musica/*.m4a
+archivio/
+.DS_Store
+__pycache__/

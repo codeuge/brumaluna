@@ -1,0 +1,29 @@
+# Brumaluna
+
+Simulatore di battaglie Pokémon, in pixel art. Apri `index.html` nel browser: non serve installare nulla, ma serve la connessione a Internet.
+
+All’avvio compaiono tutti i Pokémon e le squadre sono vuote. L’elenco si aggiorna una volta al giorno; dettagli e set si scaricano al primo clic. Le fonti sono fisse:
+
+- [PokéAPI](https://pokeapi.co): tipi, statistiche, abilità, mosse che imparano, immagini, simboli dei tipi, testi e nomi italiani
+- [Smogon](https://www.smogon.com): set competitivi, letti dalla [copia pubblica aggiornata ogni giorno](https://github.com/pkmn/smogon)
+
+Gli scontri seguono le regole ufficiali della nona generazione, al livello 50 con IV 31, applicate dal motore di Pokémon Showdown (`vendor/battle-sim.js`, licenza MIT).
+
+- `js/data.js`: tipi, nature, formula delle statistiche
+- `js/api.js`: richieste a PokéAPI, elenco completo e nomi italiani
+- `js/sets.js`: set di Smogon
+- `js/import.js`: unisce le due fonti; per chi non ha un set ne compone due con le mosse che impara
+- `js/engine.js`: collega il motore al gioco, con l’IA e la cronaca in italiano
+- `js/arenas.js`: arene disegnate dal codice
+- `js/scene.js`: scena notturna del menu, cielo dell’asta e dissolvenza fra le schermate
+- `js/moves-fx.js`: le animazioni, una riga per ogni mossa
+- `js/fx.js`: effetti in pixel art, movimenti, meteo, cifre dei danni; in cima c’è la grammatica delle ricette
+- `js/sfx.js`: suoni delle mosse, sintetizzati seguendo la stessa ricetta dell’animazione
+- `js/sound.js`: versi dei Pokémon (da PokéAPI) e musica; i brani si mettono in `musica/`, vedi `musica/LEGGIMI.txt`
+- `js/auction.js`: regole del minigioco ad aste (estrazione, filtri, offerte)
+- `js/auction-ui.js`: schermata del minigioco
+- `js/app.js`: menu e regia dello scontro
+- `style.css`: colori, cornici e animazioni (i colori sono in cima al file)
+- `tools/serve.py`: server locale (`python3 tools/serve.py`, poi http://127.0.0.1:8791)
+- `tools/build-sim.js`: ricrea il file del motore per aggiornarlo
+- `node test/engine.test.js`, `node test/import.test.js`, `node test/moves-fx.test.js`, `node test/auction.test.js`: controlli

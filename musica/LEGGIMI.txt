@@ -1,0 +1,13 @@
+Metti qui i tuoi file musicali: il gioco li trova da solo quando ricarichi la pagina.
+
+  menu.mp3       menu principale
+  asta.mp3       minigioco aste (se manca, continua quella del menu)
+  ost_battle_1.mp3, ost_battle_2.mp3, …   durante lo scontro: a ogni battaglia ne parte uno a caso
+                 (numeri di seguito, senza saltarne)
+  ost_victory_1.mp3, ost_victory_2.mp3, …   a fine scontro, con un inizio sfumato
+
+Vanno bene anche .ogg e .m4a. Puoi metterne anche solo alcuni.
+
+Per far girare senza stacchi anche i brani nuovi, dalla cartella del progetto:
+  python3 tools/find-loops.py
+Altrimenti a fine brano la musica ricomincia da capo.

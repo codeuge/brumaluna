@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Brumaluna</title>
+<meta name="description" content="Simulatore di battaglie Pokémon in pixel art, con set di Smogon e regole ufficiali della nona generazione.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121a38">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="style.css?v=70">
+</head>
+<body>
+<canvas id="veil" aria-hidden="true"></canvas>
+<main id="menu">
+  <section id="hero">
+    <canvas id="scene" aria-hidden="true"></canvas><img id="lugia" alt="" width="153" height="94" hidden>
+    <header><h1 aria-label="Brumaluna"></h1><p>Scegli i Pokémon, premi il tasto, guardali combattere.</p></header>
+    <div id="vs" role="group" aria-label="Squadre">
+      <div class="team lag" id="t0"></div>
+      <div class="go"><button id="sim"><span>Simula scontro</span></button><p id="hint" role="status"></p><button id="rand">Simula scontro random</button><button id="toasta">Minigioco aste</button></div>
+      <div class="team cor" id="t1"></div>
+    </div>
+  </section>
+  <section id="pick">
+    <div class="cat">
+      <div class="bar">
+        <h2>Pokémon</h2><span id="count"></span><div id="types" role="group" aria-label="Filtra per tipo"></div>
+        <input id="q" type="search" placeholder="Nome o numero" aria-label="Cerca per nome o numero" autocomplete="off" spellcheck="false">
+        <div id="gens" role="group" aria-label="Filtra per generazione"></div>
+      </div>
+      <div id="grid"></div>
+    </div>
+    <aside id="info" aria-live="polite"></aside>
+  </section>
+  <div id="dock" inert><div data-side="0" class="lag"></div><button id="sim2">Simula</button><div data-side="1" class="cor"></div><button id="top" aria-label="Torna alle squadre"><i></i></button></div>
+</main>
+<p id="msg" role="status"></p>
+<button id="mus" hidden></button>
+<main id="asta" hidden><div id="sky" class="bg" aria-hidden="true"><canvas></canvas></div><div id="board"></div></main>
+<main id="fight" hidden>
+  <div id="duel" class="bg" aria-hidden="true"><canvas></canvas></div>
+  <div class="dev">
+    <div class="screen" id="screen">
+      <canvas id="cv" width="320" height="180" role="img" aria-label="Campo di battaglia"></canvas>
+      <div class="hud foe" id="h1"></div><div class="hud me" id="h0"></div>
+      <div id="arena"></div>
+    </div>
+    <div id="say" role="log" aria-live="off"></div>
+    <div class="ctl"><button id="pause">Pausa</button><button id="speed">Velocità 1×</button><button id="skip">Vai alla fine</button><button id="snd" aria-pressed="true">Suoni attivi</button><button id="back">Torna al menu</button></div>
+  </div>
+  <section id="res" hidden></section>
+  <details id="hist"><summary>Cronaca dello scontro</summary><ol id="log"></ol></details>
+</main>
+<script src="vendor/battle-sim.js?v=70"></script>
+<script src="js/data.js?v=70"></script>
+<script src="js/arenas.js?v=70"></script>
+<script src="js/engine.js?v=70"></script>
+<script src="js/api.js?v=70"></script>
+<script src="js/sets.js?v=70"></script>
+<script src="js/import.js?v=70"></script>
+<script src="js/scene.js?v=70"></script>
+<script src="js/moves-fx.js?v=70"></script>
+<script src="js/fx.js?v=70"></script>
+<script src="musica/loops.js?v=70"></script>
+<script src="js/sfx.js?v=70"></script>
+<script src="js/sound.js?v=70"></script>
+<script src="js/auction.js?v=70"></script>
+<script src="js/auction-ui.js?v=70"></script>
+<script src="js/app.js?v=70"></script>
+</body>
+</html>
