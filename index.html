@@ -14,7 +14,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://pokeapi.co https://raw.githubusercontent.com https://pkmn.github.io; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="preload" href="fonts/jersey-15-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=138">
+<link rel="stylesheet" href="style.css?v=145">
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -47,7 +47,7 @@
   <button role="switch" data-k="anim"><span>Animazioni</span><b></b></button>
   <button role="switch" data-k="numbers"><span>Mostra danni</span><b></b></button>
   <div class="trio" role="radiogroup" aria-labelledby="trio-t"><span id="trio-t">Grandezza danni</span><div><label><input type="radio" name="size" value="S"><span>Piccoli</span></label><label><input type="radio" name="size" value="M"><span>Medi</span></label><label><input type="radio" name="size" value="L"><span>Grandi</span></label></div></div>
-  <button role="switch" data-k="column"><span>Squadre in verticale</span><b></b></button>
+  <button role="switch" data-k="upright"><span>Squadre in verticale</span><b></b></button>
   <button role="switch" data-k="audio"><span>Suoni</span><b></b></button>
   <label><span>Volume generale</span><output></output><input type="range" min="0" max="100" step="5" data-k="all"></label>
   <label><span>Volume mosse</span><output></output><input type="range" min="0" max="100" step="5" data-k="moves"></label>
@@ -100,27 +100,27 @@
   <section id="res" hidden></section>
   <details id="hist"><summary>Cronaca dello scontro</summary><ol id="log"></ol></details>
 </main>
-<div id="peek" role="tooltip" hidden></div>
-<script src="vendor/battle-sim.js?v=138"></script>
-<script src="js/data.js?v=138"></script>
-<script src="js/arenas.js?v=138"></script>
-<script src="js/engine.js?v=138"></script>
-<script src="js/api.js?v=138"></script>
-<script src="js/sets.js?v=138"></script>
-<script src="js/import.js?v=138"></script>
-<script src="js/settings.js?v=138"></script>
-<script src="js/duel-art.js?v=138"></script>
-<script src="js/sky-art.js?v=138"></script>
-<script src="js/scene.js?v=138"></script>
-<script src="js/moves-fx.js?v=138"></script>
-<script src="js/fx.js?v=138"></script>
-<script src="js/sfx.js?v=138"></script>
-<script src="js/tunes.js?v=138"></script>
-<script src="js/sound.js?v=138"></script>
-<script src="js/auction.js?v=138"></script>
-<script src="js/auction-ui.js?v=138"></script>
-<script src="js/radial.js?v=138"></script>
-<script src="js/tips.js?v=138"></script>
-<script src="js/app.js?v=138"></script>
+<div id="shade"></div><div id="peek" role="tooltip" tabindex="-1" hidden></div>
+<script src="vendor/battle-sim.js?v=145"></script>
+<script src="js/data.js?v=145"></script>
+<script src="js/arenas.js?v=145"></script>
+<script src="js/engine.js?v=145"></script>
+<script src="js/api.js?v=145"></script>
+<script src="js/sets.js?v=145"></script>
+<script src="js/import.js?v=145"></script>
+<script src="js/settings.js?v=145"></script>
+<script src="js/duel-art.js?v=145"></script>
+<script src="js/sky-art.js?v=145"></script>
+<script src="js/scene.js?v=145"></script>
+<script src="js/moves-fx.js?v=145"></script>
+<script src="js/fx.js?v=145"></script>
+<script src="js/sfx.js?v=145"></script>
+<script src="js/tunes.js?v=145"></script>
+<script src="js/sound.js?v=145"></script>
+<script src="js/auction.js?v=145"></script>
+<script src="js/auction-ui.js?v=145"></script>
+<script src="js/radial.js?v=145"></script>
+<script src="js/tips.js?v=145"></script>
+<script src="js/app.js?v=145"></script>
 </body>
 </html>

@@ -66,7 +66,7 @@
   }
   // Sulle immagini conta solo il Pokémon, non il vuoto attorno: si guarda se vicino al puntatore c'è un punto disegnato.
   function solid(c, e) { const r = c.getBoundingClientRect(), k = c.width / Math.min(r.width, r.height), z = 3, x = Math.round((e.clientX - r.left - r.width / 2) * k + c.width / 2), y = Math.round((e.clientY - r.top - r.height / 2) * k + c.height / 2), d = c.getContext('2d').getImageData(x - z, y - z, z * 2 + 1, z * 2 + 1).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return true; return false; }
-  const of = e => { const t = e.target.closest && e.target.closest('#info [data-tip],#lot [data-tip],.go [data-tip]:not(:disabled)'); return t && t.matches('canvas') && !solid(t, e) ? null : t; };
+  const of = e => { const t = e.target.closest && e.target.closest('#info [data-tip],#lot [data-tip],#peek.pin [data-tip],.go [data-tip]:not(:disabled)'); return t && t.matches('canvas') && !solid(t, e) ? null : t; };
   let next = null; const lit = t => { for (const c of document.querySelectorAll('.pair .hit')) if (c !== t) c.classList.remove('hit'); if (t && t.closest('.pair')) t.classList.add('hit'); };
   const over = e => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX, e.clientY]; const t = of(e) || null; if (t && t === next) return; if (t && t.closest('.go')) hide(); next = t; lit(t); clearTimeout(late); if (!t) hide(); else if (t !== at) late = setTimeout(() => t.offsetParent && !t.disabled && show(t), t.closest('.go') ? 1000 : at ? 0 : 120); }; // sui pulsanti del menu solo se ci si ferma 1 secondo
   document.addEventListener('pointerover', over); document.addEventListener('pointermove', e => { over(e); if (at && e.pointerType === 'mouse') { mouse = [e.clientX, e.clientY]; place(); } }, { passive: true });
@@ -74,5 +74,5 @@
   document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { mouse = null; if (of(e) !== at) hide(); } else if (e.target.closest('.go')) hide(); }); document.addEventListener('click', e => { const t = of(e); if (t && !e.target.closest('a,.go')) show(t); }); // sul telefono si apre toccando
   document.addEventListener('focusin', e => { const t = of(e); if (t && !t.closest('.go') && e.target.matches(':focus-visible')) { mouse = null; show(t); } }); document.addEventListener('focusout', hide);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); }); addEventListener('scroll', hide, { passive: true }); addEventListener('resize', hide);
-  for (const i of ['info', 'board']) new MutationObserver(() => { if (at && !at.isConnected) hide(); }).observe(document.getElementById(i), { childList: true, subtree: true });
+  for (const i of ['info', 'board', 'peek']) new MutationObserver(() => { if (at && !at.isConnected) hide(); }).observe(document.getElementById(i), { childList: true, subtree: true });
 })(typeof window === 'undefined' ? globalThis : window);

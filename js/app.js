@@ -361,19 +361,24 @@
   // Le file stanno in orizzontale sopra i riquadri dei PS o, se scelto e se c'è posto, in verticale fuori dallo schermo, accanto a quei riquadri.
   const roomy = matchMedia('(min-width:761px)');
   function place() {
-    const up = SETTINGS.get('column') && roomy.matches, R = $('ring'); $('fight').classList.toggle('cols', up);
+    const up = SETTINGS.get('upright') && roomy.matches, R = $('ring'); $('fight').classList.toggle('cols', up);
     for (const s of [0, 1]) { const q = $('q' + s), box = $('h' + s).parentNode; if (up && q.parentNode !== R) R.append(q); if (!up && q.parentNode !== box) box.prepend(q); q.style.left = q.style.top = ''; }
     if (!up || $('fight').hidden) return; R.style.setProperty('--u', $('screen').clientWidth / 100 + 'px'); /* stessa misura delle caselle in orizzontale */ const r = R.getBoundingClientRect(), c = $('screen').getBoundingClientRect();
     for (const s of [0, 1]) { const q = $('q' + s), w = q.offsetWidth, free = c.left - r.left >= w + 18, x = s ? (free ? c.left - r.left - w - 8 : -w - 8) : free ? c.right - r.left + 8 : r.width + 8; q.style.left = Math.round(x) + 'px'; q.style.top = Math.round(s ? c.top - r.top : c.bottom - r.top - q.offsetHeight) + 'px'; }
     peek();
   }
-  new ResizeObserver(place).observe($('screen')); roomy.addEventListener('change', place); SETTINGS.on(k => { if (k === 'column') place(); });
+  new ResizeObserver(place).observe($('screen')); roomy.addEventListener('change', place); SETTINGS.on(k => { if (k === 'upright') place(); });
   // Scheda di un Pokémon: si apre passando il mouse sulla sua casella (o toccandola sul telefono).
-  let seen = null, slow = 0; const aim = (s, i) => { clearTimeout(slow); if (seen && s != null && seen.s === s && seen.i === i) return; if (s == null) { seen = null; peek(); return; } slow = setTimeout(() => { seen = { s, i }; peek(); }, seen ? 0 : 110); };
+  // Con un clic resta aperta (pin) e lo sfondo si scurisce: si chiude cliccando attorno o con Esc, sfumando (fading).
+  let seen = null, slow = 0, pin = false, fading = 0, cool = 0; // cool: dopo il clic che chiude, per 2 secondi passare sulle caselle non apre nulla
+  const loose = () => { clearTimeout(fading); fading = 0; pin = false; seen = null; $('peek').classList.remove('pin', 'bye'); $('peek').setAttribute('role', 'tooltip'); $('shade').className = ''; peek(); };
+  const hold = (s, i) => { clearTimeout(slow); if (fading) loose(); seen = { s, i }; pin = true; peek(); const P = $('peek'); P.classList.add('pin'); P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', P.querySelector('h2').textContent); $('shade').className = 'on'; P.scrollTop = 0; P.focus({ preventScroll: true }); };
+  const unpin = () => { if (!pin || fading) return; const b = $('q' + seen.s).children[seen.i]; fading = setTimeout(loose, 220); cool = performance.now() + 2000; if (b && $('peek').contains(document.activeElement)) b.focus({ preventScroll: true }); $('peek').classList.add('bye'); $('shade').className = ''; };
+  const aim = (s, i) => { if (pin && !fading) return; clearTimeout(slow); if (seen && !fading && s != null && seen.s === s && seen.i === i) return; if (s == null) { if (!fading) { seen = null; peek(); } return; } slow = setTimeout(() => { if (fading) loose(); seen = { s, i }; peek(); }, Math.max(seen && !fading ? 0 : 110, cool - performance.now())); };
   function peek() {
     const P = $('peek'); if (!seen || $('fight').hidden) { P.hidden = true; delete P.dataset.k; return; }
     const { s, i } = seen, id = fight.T[s].m[i].id, c = D[id], q = fight.now[s][i], ko = fight.ko[s].has(i), p = ko ? 0 : q.hp / q.max * 100, k = s + '-' + i, ace = fight.T[s].ace === i;
-    const fresh = P.dataset.k !== k; if (fresh) { const h = sheet(c); P.dataset.k = k; P.hidden = false; P.className = s ? 'cor' : 'lag'; P.innerHTML = '<div class="half">' + h.head + '<div class="now"><div class="hp"><i></i></div><b></b><span class="stt"></span></div>' + h.moves + h.note + '</div><div class="half">' + h.data + (c.from ? `<p class="turns">Si trasforma in ${c.from.n}</p>` : ace ? `<p class="turns">Può teracristallizzare: ${badge(c.builds[0].tera)}</p>` : '') + h.stats + '</div>'; }
+    const fresh = P.dataset.k !== k; if (fresh) { const h = sheet(c); P.dataset.k = k; P.hidden = false; P.className = s ? 'cor' : 'lag'; P.innerHTML = '<div class="half">' + h.head + '<div class="now"><div class="hp"><i></i></div><b></b><span class="stt"></span></div>' + h.moves + h.note + '</div><div class="half">' + h.data + (c.from ? `<p class="turns">Entra in campo come ${c.from.n}</p>` : ace ? `<p class="turns">Può teracristallizzare: ${badge(c.builds[0].tera).replace(/title="[^"]*"/, `data-tip="tera:${c.builds[0].tera}"`)}</p>` : '') + h.stats + '</div>'; }
     const up = $('fight').classList.contains('cols'), wide = !up && roomy.matches, r = $('q' + s).getBoundingClientRect(), g = 10, room = (s ? r.left : innerWidth - r.right) - g - 8, out = up && room >= 340; P.style.width = out ? Math.min(400, room) + 'px' : ''; P.classList.toggle('slim', out && room < 392); if (fresh || P.classList.contains('wide') !== wide) { P.classList.toggle('wide', wide); fit(P); }
     P.querySelector('.now b').textContent = ko ? 'Esausto' : `${q.hp}/${q.max} PS`; const b = P.querySelector('.hp i'), t = P.querySelector('.stt'); b.style.width = p + '%'; b.className = p < 25 ? 'l' : p < 50 ? 'm' : ''; t.textContent = q.st && !ko ? SC[q.st][0] : ''; t.style.background = q.st && !ko ? SC[q.st][1] : 'none';
     // squadre in verticale: dal lato della squadra, fuori dalla colonna se c'è posto, altrimenti attaccata alla colonna verso l'interno; in orizzontale: sopra o sotto la fila
@@ -383,8 +388,9 @@
     P.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, x)))}px,${Math.round(Math.max(8, Math.min(innerHeight - h - 8, y)))}px)`;
   }
   { const T = $('ring'), of = e => e.target.closest('.pk'); T.addEventListener('pointerover', e => { const b = of(e); if (e.pointerType === 'mouse') b ? aim(+b.dataset.s, +b.dataset.i) : aim(null); }); T.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') aim(null); });
-    T.addEventListener('focusin', e => { const b = of(e); if (b && b.matches(':focus-visible')) aim(+b.dataset.s, +b.dataset.i); }); T.addEventListener('focusout', () => aim(null)); T.addEventListener('click', e => { const b = of(e); if (b) aim(+b.dataset.s, +b.dataset.i); });
-    document.addEventListener('pointerdown', e => { if (seen && !e.target.closest('.pk')) aim(null); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && seen) aim(null); }); addEventListener('scroll', () => seen && peek(), { passive: true }); }
+    T.addEventListener('focusin', e => { const b = of(e); if (b && !fading && b.matches(':focus-visible')) aim(+b.dataset.s, +b.dataset.i); }); T.addEventListener('focusout', () => aim(null)); T.addEventListener('click', e => { const b = of(e); if (b) hold(+b.dataset.s, +b.dataset.i); });
+    $('shade').onclick = unpin; $('peek').addEventListener('focusout', e => { if (e.relatedTarget && !$('peek').contains(e.relatedTarget)) unpin(); });
+    document.addEventListener('pointerdown', e => { if (seen && !e.target.closest('.pk')) aim(null); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && seen) pin ? unpin() : aim(null); }); addEventListener('scroll', () => seen && peek(), { passive: true }); }
   // Il testo si scrive una lettera alla volta; la parte che manca occupa già il suo posto.
   let words = '', typed = 0, since = 0;
   const voice = (t, now) => { words = t; typed = now || calm || run.fast ? t.length : 0; since = clock; const p = document.createElement('p'); p.append(document.createElement('span'), document.createElement('u')); $('say').replaceChildren(p); spell(); };
@@ -467,7 +473,7 @@
     $('res').innerHTML = `<h2>${r.draw ? 'Pareggio' : `Vince ${label(r.win)}`}</h2><p>Turni: ${r.turns}. Pokémon ancora in piedi: ${r.left[r.win]}. Rigiocando lo scontro 100 volte, le vittorie si dividono così:</p><div class="odd"><div class="lag" style="width:${p}%">${p > 14 ? short(0) + ' ' + p + '%' : ''}</div><div class="cor">${p < 86 ? short(1) + ' ' + (100 - p) + '%' : ''}</div></div><div class="acts"><button id="again">Rivincita</button>${dice ? '<button id="more">Altro scontro random</button>' : ''}<button id="edit">${match ? 'Torna all’asta' : dice ? 'Torna al menu' : 'Cambia squadre'}</button></div>`;
     SOUND.music('vittoria'); $('res').hidden = false; $('again').onclick = start; if (dice) $('more').onclick = e => { e.target.disabled = true; gamble(); }; $('edit').onclick = quit; $('res').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }
-  const quit = () => { run.id++; run.fast = false; aim(null); SFX.hush(); SOUND.music(match ? 'asta' : 'menu'); SCENE.swap(() => { $('fight').hidden = true; $(match ? 'asta' : 'menu').hidden = false; scrollTo(0, 0); }); };
+  const quit = () => { run.id++; run.fast = false; loose(); SFX.hush(); SOUND.music(match ? 'asta' : 'menu'); SCENE.swap(() => { $('fight').hidden = true; $(match ? 'asta' : 'menu').hidden = false; scrollTo(0, 0); }); };
   // ---------- Minigioco aste ----------
   const leave = () => { SOUND.music('menu'); return SCENE.swap(() => { $('asta').hidden = true; $('menu').hidden = false; match = null; draw(); scrollTo(0, 0); }); };
   SCENE.sky($('sky'), gif); SCENE.duel($('duel'), gif);

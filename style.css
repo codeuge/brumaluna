@@ -17,7 +17,7 @@ html{cursor:var(--c)}a,label:has(input[type=checkbox]){cursor:var(--c-mano)}inpu
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--mist);scrollbar-color:var(--ink) var(--mist)}
+html{overscroll-behavior-y:none;background:var(--mist);scrollbar-color:var(--ink) var(--mist)}
 body{margin:0;color:var(--ink);font:400 20px/1.25 var(--pix);overflow-x:clip;-webkit-font-smoothing:none;font-smooth:never}
 canvas{image-rendering:pixelated;display:block}
 h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font-family:var(--big);font-weight:400;line-height:.95}
@@ -180,11 +180,14 @@ dl{display:grid;grid-template-columns:var(--tag) minmax(0,1fr);gap:3px 9px}dt{co
 @container(max-width:560px){.side{width:46%}.side .row{grid-template-columns:repeat(6,minmax(0,1fr))}#ring .pk{--k:1px}}
 #ring{position:relative}@media(min-width:761px){#fight.cols{padding-inline:74px}}
 #ring>.row{position:absolute;z-index:2;display:grid;gap:calc(.35*var(--u));width:calc(4.406*var(--u))}#ring>.row .pk{--k:max(2px,calc(.3*var(--u)))}#ring>.row .pk>i{height:max(4px,calc(.56*var(--u)))}
+/* Scheda tenuta aperta con un clic: lo sfondo si scurisce e torna chiaro sfumando */
+#shade{position:fixed;inset:0;z-index:13;background:#0b1026;opacity:0;pointer-events:none;transition:opacity .25s ease}#shade.on{opacity:.4;pointer-events:auto}
 /* Scheda di chi si indica con il mouse */
 #peek{position:fixed;z-index:11;left:0;top:0;width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:hidden;padding:14px 16px 12px;display:grid;gap:9px;background:var(--fog);border:var(--p) solid var(--ink);box-shadow:inset 0 0 0 var(--p) var(--c);clip-path:var(--notch);pointer-events:none;animation:appearc .14s steps(3)}@keyframes appearc{from{opacity:0}}
 #peek .half{display:contents}#peek .src{order:1}#peek.wide{width:min(740px,calc(100vw - 16px));grid-template-columns:1.15fr 1fr;gap:0 24px;align-items:start}#peek.wide .half{display:grid;gap:9px;min-width:0}@media(max-height:760px){#peek.wide .src{display:none}}
 #peek.slim .mv li{grid-template-columns:var(--tag) minmax(0,1fr) 70px}#peek.slim .mv small{grid-template-columns:26px 40px}#peek.slim .mv small span:first-child{display:none}
-#peek[hidden]{display:none}#peek .d{display:none}#peek .tip{border:0}#peek h2{font-size:40px;height:36px;line-height:36px}#peek .mv{height:auto}#peek p{margin:0}#peek .turns{display:flex;align-items:center;gap:8px;font-size:19px;line-height:24px}
+#peek:focus{outline:0}#peek.pin{z-index:14;pointer-events:auto;overflow:hidden auto;transition:opacity .2s ease}#peek.bye{opacity:0;pointer-events:none}
+#peek[hidden]{display:none}#peek .d{display:none}#peek:not(.pin) .tip{border:0}#peek h2{font-size:40px;height:36px;line-height:36px}#peek .mv{height:auto}#peek p{margin:0}#peek .turns{display:flex;align-items:center;gap:8px;font-size:19px;line-height:24px}
 #peek .now{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}#peek .now .hp{margin:0;height:14px;border-width:2px}#peek .now b{font-size:21px;line-height:1}#peek .stt{font-size:18px;line-height:20px;padding:0 6px 1px}
 @media(max-height:620px){#peek .src{display:none}}
 
@@ -265,10 +268,10 @@ dl{display:grid;grid-template-columns:var(--tag) minmax(0,1fr);gap:3px 9px}dt{co
 /* Come si trasforma: compare passando sullo strumento (o toccandolo) */
 :is(#info,#lot,#peek) dl{position:relative}.tip{cursor:var(--c-lente);border-bottom:2px dashed var(--lag)}.tip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 /* Riquadro con la spiegazione di ciò che si indica nella scheda */
-#tip{position:fixed;z-index:12;left:0;top:0;width:max-content;max-width:min(360px,calc(100vw - 16px));padding:10px 14px 12px;background:var(--ink);color:#fff;font-size:18px;line-height:1.15;clip-path:var(--notch);pointer-events:none;animation:appearc .12s steps(3)}
+#tip{position:fixed;z-index:15;left:0;top:0;width:max-content;max-width:min(360px,calc(100vw - 16px));padding:10px 14px 12px;background:var(--ink);color:#fff;font-size:18px;line-height:1.15;clip-path:var(--notch);pointer-events:none;animation:appearc .12s steps(3)}
 #tip[hidden]{display:none}#tip b{display:block;font:400 26px/1 var(--big);color:var(--moon)}#tip p{margin:5px 0 0}#tip .more,#tip i{color:#a9c8e0;font-style:normal}#tip span{display:block;margin-top:3px}
-:is(#info,#lot) [data-tip]{cursor:var(--c-lente)}:is(#info,#lot) .pair canvas:not(.hit){cursor:var(--c)}.pair span{display:inline-block}:is(#info,#lot) a{cursor:var(--c-mano)}.mv b:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-@media(hover:hover){:is(#info,#lot) :is(.mv li,.stat):hover{background:var(--moon);box-shadow:0 0 0 3px var(--moon)}:is(#info,#lot) small span[data-tip]:hover{color:var(--ink)}}
+:is(#info,#lot,#peek.pin) [data-tip]{cursor:var(--c-lente)}:is(#info,#lot) .pair canvas:not(.hit){cursor:var(--c)}.pair span{display:inline-block}:is(#info,#lot,#peek) a{cursor:var(--c-mano)}.mv b:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+@media(hover:hover){:is(#info,#lot,#peek.pin) :is(.mv li,.stat):hover{background:var(--moon);box-shadow:0 0 0 3px var(--moon)}:is(#info,#lot,#peek.pin) small span[data-tip]:hover{color:var(--ink)}}
 
 /* Scheda: altezza sempre uguale; se la finestra è bassa rinuncia prima alla descrizione, poi alle immagini */
 #info.idle{align-content:center;gap:12px}

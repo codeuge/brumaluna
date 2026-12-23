@@ -1,6 +1,7 @@
 // Preferenze di chi gioca (animazioni, suoni, danni, volumi) e finestre a comparsa. Si salvano solo se si cambia qualcosa.
 window.SETTINGS = (() => {
-  const KEY = 'brumaluna-impostazioni', OLD = 'brumaluna-musica', MID = 70, V = { anim: !matchMedia('(prefers-reduced-motion: reduce)').matches, audio: true, numbers: true, size: 'M', column: true, musica: true, moves: MID, cries: MID, menu: MID, asta: MID, lotta: MID, vittoria: MID }, TUNE = ['menu', 'asta', 'lotta', 'vittoria'], VOLS = ['moves', 'cries', ...TUNE], subs = [];
+  const KEY = 'brumaluna-impostazioni', OLD = 'brumaluna-musica', MID = 70, V = { anim: !matchMedia('(prefers-reduced-motion: reduce)').matches, audio: true, numbers: true, size: 'M', upright: false, musica: true, moves: MID, cries: MID, menu: MID, asta: MID, lotta: MID, vittoria: MID }, TUNE = ['menu', 'asta', 'lotta', 'vittoria'], VOLS = ['moves', 'cries', ...TUNE], subs = [];
+  // 'upright' = squadre in verticale. Prima si chiamava 'column', era attivo di partenza e si salvava con tutto il resto: non si riprende.
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}'); if (localStorage.getItem(OLD) === 'no') V.musica = false;
     if (typeof d.music === 'number') for (const k of TUNE) d[k] = d[k] ?? d.music; // prima c'era un volume solo per tutta la musica
